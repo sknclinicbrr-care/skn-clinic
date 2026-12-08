@@ -1520,7 +1520,7 @@ function render(anim) {
   if (anim) { const v = $('#view'); v.classList.remove('pg-in'); void v.offsetWidth; v.classList.add('pg-in'); }
   $('#side').classList.remove('open');
 }
-window.addEventListener('hashchange', () => { PT.out(); render(true); window.scrollTo(0, 0); PT.in(); });
+window.addEventListener('hashchange', () => { if (!S.db || !S.user) return; PT.out(); render(true); window.scrollTo(0, 0); PT.in(); });
 const go = h => { if (location.hash === h) render(); else location.hash = h; };
 
 /* ======================= VIEWS ======================= */
