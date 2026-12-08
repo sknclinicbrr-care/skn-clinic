@@ -817,6 +817,38 @@ body.side-mini .nav-ind{left:12px;right:12px}
 .g-q{padding:14px 18px}.g-q summary{cursor:pointer;font-weight:600}.g-q p{margin:8px 0 0;color:var(--ink2)}
 @media (max-width:760px){.g-book{display:none}.g-body{padding:4px 14px 16px}.g-steps li{flex-wrap:wrap}.g-hero{padding:20px}}
 
+/* ===== ขยายตัวอักษรกราฟ + ป้ายไม่ทับกัน ===== */
+.c3-ax{font-size:12.5px}.c3-lb{font-size:13px}
+.c3-in{font-size:14px}.c3-val{font-size:13.5px}
+.c3-leg{gap:8px;margin-top:12px}
+.c3-leg button{font-size:13.5px;padding:6px 13px}
+.c3-leg button i{width:13px;height:13px}
+.c3-leg button em{font-style:normal;color:#8a7f9e;font-size:12.5px;margin-left:2px}
+.c3-bar button{font-size:13.5px;padding:6px 12px}
+
+/* ===== ชี้แล้วยกนูน + เมาส์รูปมือ ===== */
+.view .card,.view .kpi,.view .fu,.view .g-w,.view .ba,.app-footer .ft3d{cursor:pointer}
+.view .card:not(.tilt):not(.ss-filter):not(.g-hero){transition:transform .28s cubic-bezier(.2,.9,.3,1.2),box-shadow .28s,outline-color .28s;outline:2px solid transparent;outline-offset:-2px}
+.view .card:not(.tilt):not(.ss-filter):not(.g-hero):hover{transform:translateY(-5px);outline-color:rgba(169,146,96,.35);box-shadow:inset 0 1px 0 #fff,0 6px 0 #e9dfcf,0 26px 40px -18px rgba(90,70,140,.45)!important}
+.view .card.tilt:hover{outline:2px solid rgba(169,146,96,.35);outline-offset:-2px}
+.view .fu:hover,.view .g-steps li:hover{transform:translateY(-3px);box-shadow:inset 0 1px 0 #fff,0 5px 0 #e9dfcf,0 14px 22px -12px rgba(90,70,140,.4)}
+.view .fu,.view .g-steps li{transition:transform .22s,box-shadow .22s}
+.view table.t tr{transition:transform .18s,box-shadow .18s}
+.view table.t tr:not(:first-child):hover{cursor:pointer;transform:translateY(-2px);box-shadow:0 8px 16px -10px rgba(90,70,140,.45);position:relative;z-index:1}
+.view table.t tr:not(:first-child):hover td{background:#fffaf1}
+.view input,.view select,.view textarea{cursor:text}.view select{cursor:pointer}
+/* ===== หน้าการ์ตูนเด็กมัดแกละเมื่อเมาส์อยู่นิ่ง ===== */
+body.cur-idle,body.cur-idle *{cursor:none!important}
+.idle-girl{position:fixed;left:0;top:0;width:62px;height:57px;z-index:99999;pointer-events:none;opacity:0;transition:opacity .2s}
+.idle-girl svg{width:100%;height:100%;filter:drop-shadow(0 6px 8px rgba(90,60,80,.35));transform:scale(.2);transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.idle-girl.on{opacity:1}.idle-girl.on svg{transform:scale(1);animation:girlbob 1.8s ease-in-out .35s infinite}
+.idle-girl .pt{transform-box:fill-box;transform-origin:center}.idle-girl.on .pl{animation:ptl 1.8s ease-in-out infinite}.idle-girl.on .pr{animation:ptr 1.8s ease-in-out infinite}
+.idle-girl.on .eyes{animation:blink 3.6s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes girlbob{50%{transform:translateY(-5px) rotate(-4deg)}}
+@keyframes ptl{50%{transform:rotate(-14deg) translateY(-2px)}}@keyframes ptr{50%{transform:rotate(14deg) translateY(-2px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.2)}}
+@media (prefers-reduced-motion:reduce){.idle-girl.on svg,.idle-girl.on .pl,.idle-girl.on .pr{animation:none}}
+
 </style>
 </head>
 <body>
@@ -2254,11 +2286,12 @@ const C3 = {
     else if (o.type === 'pie' || o.type === 'donut') svg = this.pie(elId, o, tot, o.type === 'donut');
     else if (o.type === 'radar' && o.labels.length >= 3) svg = this.radar(elId, o, tot);
     else svg = this.vbar(elId, o, tot);
-    const legend = `<div class="c3-leg">${o.labels.map((l, i) => `<button class="${o.lock === i ? 'on' : ''}" onmouseenter="C3.hi('${elId}',${i})" onmouseleave="C3.hi('${elId}',null)" onclick="C3.lockIt('${elId}',${i})"><i style="background:linear-gradient(135deg,${c3shade(o.colors[i], .25)},${c3shade(o.colors[i], -.2)})"></i>${esc(l)} <b>${o.rate ? this.fmt(o, o.values[i]) : (tot ? (N(o.values[i]) / tot * 100).toFixed(1) : 0) + '%'}</b></button>`).join('')}</div>`;
+    const legend = `<div class="c3-leg">${o.labels.map((l, i) => `<button class="${o.lock === i ? 'on' : ''}" onmouseenter="C3.hi('${elId}',${i})" onmouseleave="C3.hi('${elId}',null)" onclick="C3.lockIt('${elId}',${i})"><i style="background:linear-gradient(135deg,${c3shade(o.colors[i], .25)},${c3shade(o.colors[i], -.2)})"></i>${esc(l)} <b>${o.rate ? this.fmt(o, o.values[i]) : (tot ? (N(o.values[i]) / tot * 100).toFixed(1) : 0) + '%'}</b>${o.rate ? '' : `<em>${esc(this.fmt(o, o.values[i]))}</em>`}</button>`).join('')}</div>`;
     o.el.innerHTML = bar + `<div class="c3-stage">${svg}<div class="c3-tip"></div></div>` + legend;
     if (o.lock != null) this.hi(elId, o.lock, true);
   },
   w(o) { return Math.round(Math.max(330, Math.min(720, (o.el.clientWidth || 640)))); },
+  short(o, v) { const f = String(this.fmt(o, v)), pre = f.startsWith('฿') ? '฿' : '', suf = /%$/.test(f) ? '%' : ''; if (suf) return f; const a = Math.abs(v); return pre + (a >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : a >= 1000 ? (v / 1000).toFixed(a >= 1e5 ? 0 : 1) + 'k' : Math.round(v)); },
   fmt(o, v) { return o.fmt ? o.fmt(v) : nfmt(v) + (o.unit ? ' ' + o.unit : ''); },
   pv(o, v, tot) { return o.rate ? this.fmt(o, v) : this.pct(v, tot) + ' · ' + this.fmt(o, v); },
   pct(v, tot, o) { if (o && o.rate) return this.fmt(o, v); return (N(v) / tot * 100).toFixed(N(v) / tot >= .1 ? 0 : 1) + '%'; },
@@ -2270,10 +2303,11 @@ const C3 = {
       <filter id="sh_${o.key}"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000" flood-opacity=".45"/></filter></defs>`;
   },
   vbar(elId, o, tot) {
-    const W = this.w(o), H = W < 480 ? 260 : 300, L = 46, B = 46, T = 30, R = 24, dx = 13, dy = -9, n = o.labels.length;
-    const max = Math.max(...o.values.map(N)) * 1.12 || 1, step = (W - L - R) / n, bw = Math.min(58, step * .58), showV = n <= 12, lbEvery = Math.ceil(n / 12);
+    const W = this.w(o), H = W < 480 ? 280 : 330, L = 46, B = 46, T = 46, R = 24, dx = 13, dy = -9, n = o.labels.length;
+    const max = Math.max(...o.values.map(N)) * 1.12 || 1, step = (W - L - R) / n, bw = Math.min(58, step * .58), showV = n <= 12, lbEvery = Math.ceil(n / 12), maxLen = Math.max(...o.values.map(v => String(this.fmt(o, N(v))).length)), tight = maxLen * 7.6 > step - 6;
     let g = '';
     for (let k = 0; k <= 4; k++) { const y = T + (H - T - B) * (k / 4), v = max * (1 - k / 4); g += `<line x1="${L}" x2="${W - R + dx}" y1="${y}" y2="${y}" class="c3-grid"/><text x="${L - 8}" y="${y + 4}" text-anchor="end" class="c3-ax">${v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1) + 'k' : max < 8 ? v.toFixed(1) : Math.round(v)}</text>`; }
+    const vl = [];
     g += `<path d="M${L} ${H - B} L${L + dx} ${H - B + dy} L${W - R + dx} ${H - B + dy} L${W - R} ${H - B} Z" fill="#efe7f6" opacity=".7"/>`;
     o.values.forEach((v0, i) => {
       const v = N(v0), h = Math.max(2, (H - T - B) * v / max), x = L + step * i + (step - bw) / 2, y = H - B - h, c = o.colors[i];
@@ -2283,7 +2317,7 @@ const C3 = {
         <path d="M${x} ${y} L${x + dx} ${y + dy} L${x + bw + dx} ${y + dy} L${x + bw} ${y} Z" fill="${c3shade(c, .42)}"/>
         <rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="url(#g${i}_${o.key})"/>
         <rect x="${x + 4}" y="${y + 3}" width="${Math.max(2, bw * .12)}" height="${Math.max(0, h - 6)}" fill="#fff" opacity=".22" rx="2"/>
-        ${lbl}${showV && v ? `<text x="${x + bw / 2 + dx / 2}" y="${y + dy - 6}" text-anchor="middle" class="c3-val">${h > 30 && bw > 26 ? this.fmt(o, v) : this.pv(o, v, tot)}</text>` : ''}
+        ${lbl}${showV && v ? (() => { const t = tight ? this.short(o, v) : (h > 30 && bw > 26 ? this.fmt(o, v) : this.pv(o, v, tot)), cxv = x + bw / 2 + dx / 2, wv = String(t).length * 7.4 + 6; let yv = y + dy - 6; while (vl.some(q => Math.abs(q.x - cxv) < (q.w + wv) / 2 && Math.abs(q.y - yv) < 17)) yv -= 17; vl.push({ x: cxv, y: yv, w: wv }); return `<text x="${cxv}" y="${yv}" text-anchor="middle" class="c3-val">${t}</text>`; })() : ''}
         ${i % lbEvery === 0 ? `<text x="${x + bw / 2}" y="${H - B + 18}" text-anchor="middle" class="c3-ax c3-lb">${esc(String(o.labels[i]).slice(0, 14))}</text>` : ''}</g>`;
     });
     return `<svg class="c3-svg" viewBox="0 0 ${W} ${H}">${this.defs(o)}${g}</svg>`;
@@ -2305,15 +2339,28 @@ const C3 = {
     return `<svg class="c3-svg" viewBox="0 0 ${W} ${H}">${this.defs(o)}${g}</svg>`;
   },
   pie(elId, o, tot, donut) {
-    const W = this.w(o), rx = Math.min(190, W * .31), ry = rx * .59, th = Math.max(16, rx * .16), cx = W / 2, cy = ry + 40, H = cy + ry + th + 46, ir = donut ? .52 : 0, TAU = Math.PI * 2;
+    const W = this.w(o);
+    const big = this.pieR(elId, o, tot, donut, 18, false); // วงใหญ่เต็มการ์ด ป้ายอยู่บนชิ้น
+    if (!this._pieOut || W < 600) return big;
+    return this.pieR(elId, o, tot, donut, 150, true); // การ์ดกว้าง: ย่อวงเล็กน้อย ชิ้นเล็กมีเส้นชี้ออกด้านข้าง
+  },
+  pieR(elId, o, tot, donut, side0, allowOut) {
+    const W = this.w(o), narrow = W < 440;
+    const rx = Math.max(100, Math.min(250, W / 2 - side0)), ry = rx * .6, th = Math.max(18, rx * .15), cx = W / 2, cy = ry + 46, ir = donut ? .6 : 0, TAU = Math.PI * 2;
     const P = (a, k = 1, dz = 0) => [cx + rx * k * Math.cos(a), cy + ry * k * Math.sin(a) + dz];
     const f = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+    const tw = (t, fs) => String(t).length * fs * .56; // ความกว้างข้อความโดยประมาณ
     let a = -Math.PI / 2; const sl = [];
     o.values.forEach((v0, i) => { const v = N(v0); if (v <= 0) return; const s = v / tot * TAU; sl.push({ i, a0: a, a1: a + s, v }); a += s; });
-    const norm = x => ((x % TAU) + TAU) % TAU;
     const inter = (a0, a1, lo, hi) => { const out = []; for (let k = -1; k <= 1; k++) { const b0 = Math.max(a0, lo + k * TAU), b1 = Math.min(a1, hi + k * TAU); if (b1 > b0 + 1e-6) out.push([b0, b1]); } return out; };
-    const wall = (b0, b1, k, sweepOuter) => `M${f(P(b0, k))} A${rx * k} ${ry * k} 0 ${b1 - b0 > Math.PI ? 1 : 0} 1 ${f(P(b1, k))} L${f(P(b1, k, th))} A${rx * k} ${ry * k} 0 ${b1 - b0 > Math.PI ? 1 : 0} 0 ${f(P(b0, k, th))} Z`;
-    let g = '', labels = ''; const used = {};
+    const wall = (b0, b1, k) => `M${f(P(b0, k))} A${rx * k} ${ry * k} 0 ${b1 - b0 > Math.PI ? 1 : 0} 1 ${f(P(b1, k))} L${f(P(b1, k, th))} A${rx * k} ${ry * k} 0 ${b1 - b0 > Math.PI ? 1 : 0} 0 ${f(P(b0, k, th))} Z`;
+    /* กล่องที่ห้ามทับ: ข้อความกลางโดนัท */
+    const boxes = [], hit = b => boxes.some(q => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0);
+    const ctrTxt = this.fmt(o, tot), holeW = rx * ir * 2;
+    const ctrFs = donut ? Math.max(14, Math.min(30, holeW * .8 / (String(ctrTxt).length * .56))) : 0;
+    if (donut) { const cw = Math.max(tw(ctrTxt, ctrFs), 70) / 2 + 6, cyT = cy + th * .35; boxes.push({ x0: cx - cw, x1: cx + cw, y0: cyT - ctrFs, y1: cyT + Math.max(17, ctrFs * .82 + 4) + 4 }); }
+    let g = '', labels = ''; const out = [];
+    const FS1 = narrow ? 15 : 18, FS2 = narrow ? 11.5 : 13.5;
     sl.forEach((s, n) => {
       const c = o.colors[s.i], mid = (s.a0 + s.a1) / 2, big = s.a1 - s.a0 > Math.PI ? 1 : 0, full = s.a1 - s.a0 > TAU - 1e-6;
       let side = '';
@@ -2323,15 +2370,45 @@ const C3 = {
       if (full) top = donut ? `M${f(P(0))} A${rx} ${ry} 0 1 1 ${f(P(Math.PI))} A${rx} ${ry} 0 1 1 ${f(P(0))} M${f(P(0, ir))} A${rx * ir} ${ry * ir} 0 1 0 ${f(P(Math.PI, ir))} A${rx * ir} ${ry * ir} 0 1 0 ${f(P(0, ir))}` : `M${cx - rx} ${cy} A${rx} ${ry} 0 1 1 ${cx + rx} ${cy} A${rx} ${ry} 0 1 1 ${cx - rx} ${cy}`;
       else if (donut) top = `M${f(P(s.a0))} A${rx} ${ry} 0 ${big} 1 ${f(P(s.a1))} L${f(P(s.a1, ir))} A${rx * ir} ${ry * ir} 0 ${big} 0 ${f(P(s.a0, ir))} Z`;
       else top = `M${cx} ${cy} L${f(P(s.a0))} A${rx} ${ry} 0 ${big} 1 ${f(P(s.a1))} Z`;
-      const ox = Math.cos(mid) * 16, oy = Math.sin(mid) * 10, share = s.v / tot;
+      const ox = Math.cos(mid) * 16, oy = Math.sin(mid) * 10;
       g += `<g class="c3-p c3-slice" style="--ox:${ox.toFixed(1)}px;--oy:${oy.toFixed(1)}px;animation-delay:${n * 90}ms" ${this.ev(elId, s.i)}>${side}<path d="${top}" fill="url(#g${s.i}_${o.key})" fill-rule="evenodd" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/></g>`;
-      const txt = `${this.pct(s.v, tot, o)}`, sub = this.fmt(o, s.v);
-      if (share >= .06) { const k = donut ? (1 + ir) / 2 : .62, p = P(mid, k); labels += `<g class="c3-lbl" data-i="${s.i}"><text x="${p[0]}" y="${p[1] + 2}" text-anchor="middle" class="c3-in big" filter="url(#sh_${o.key})">${txt}</text><text x="${p[0]}" y="${p[1] + 17}" text-anchor="middle" class="c3-in sm" filter="url(#sh_${o.key})">${esc(sub)}</text></g>`; }
-      else { const p1 = P(mid, 1, Math.sin(mid) > 0 ? th : 0), p2 = P(mid, 1.22, Math.sin(mid) > 0 ? th : 0), right = Math.cos(mid) >= 0; const side = right ? 'R' : 'L'; used[side] = used[side] || []; while (used[side].some(y => Math.abs(y - p2[1]) < 15)) p2[1] += (p2[1] < cy ? -15 : 15); used[side].push(p2[1]); const p3 = [p2[0] + (right ? 26 : -26), p2[1]];
-        labels += `<g class="c3-lbl" data-i="${s.i}"><path d="M${f(p1)} L${f(p2)} L${f(p3)}" stroke="${c}" stroke-width="1.6" fill="none"/><circle cx="${p1[0]}" cy="${p1[1]}" r="3" fill="${c}"/><text x="${p3[0] + (right ? 4 : -4)}" y="${p3[1] + 4}" text-anchor="${right ? 'start' : 'end'}" class="c3-val">${txt} · ${esc(sub)}</text></g>`; }
+      const txt = this.pct(s.v, tot, o), sub = this.fmt(o, s.v), span = s.a1 - s.a0;
+      /* ลองวางป้ายบนชิ้น (เปอร์เซ็นต์ + ยอด) ถ้าพื้นที่พอและไม่ทับอะไร */
+      let placed = false;
+      if (span > (narrow ? .5 : .34)) {
+        const k = donut ? (1 + ir) / 2 : .6, p = P(mid, k), w = Math.max(tw(txt, FS1), tw(sub, FS2)) + 6, two = !o.rate;
+        const bandH = donut ? ry * (1 - ir) * Math.max(.45, Math.abs(Math.sin(mid))) + 10 : 99;
+        const h = two ? FS1 + FS2 + 8 : FS1 + 2, arcW = rx * k * span * .9;
+        const b = { x0: p[0] - w / 2, x1: p[0] + w / 2, y0: p[1] - FS1 * .85, y1: p[1] - FS1 * .85 + h };
+        const sn = Math.abs(Math.sin(mid)), cs = Math.abs(Math.cos(mid)), radial = sn * h + cs * w, room = donut ? (1 - ir) * Math.hypot(rx * cs, ry * sn) + 18 : 999, along = cs * h + sn * w;
+        if (radial <= room && along <= Math.max(arcW, 40) + 10 && !hit(b)) {
+          boxes.push(b); placed = true;
+          labels += `<g class="c3-lbl" data-i="${s.i}"><text x="${p[0]}" y="${p[1] + 2}" text-anchor="middle" class="c3-in big" style="font-size:${FS1}px" filter="url(#sh_${o.key})">${txt}</text>${two ? `<text x="${p[0]}" y="${p[1] + FS2 + 9}" text-anchor="middle" class="c3-in sm" style="font-size:${FS2}px" filter="url(#sh_${o.key})">${esc(sub)}</text>` : ''}</g>`;
+        }
+      }
+      if (!placed) out.push({ s, mid, c, txt, sub });
     });
-    const center = donut ? `<g class="c3-center"><text x="${cx}" y="${cy - 4}" text-anchor="middle" class="c3-ctr" id="ctr_${elId}">${esc(this.fmt(o, tot))}</text><text x="${cx}" y="${cy + 16}" text-anchor="middle" class="c3-ax" id="ctl_${elId}">รวมทั้งหมด</text></g>` : '';
-    return `<svg class="c3-svg" viewBox="0 0 ${W} ${H}">${this.defs(o)}<ellipse cx="${cx}" cy="${cy + th + 14}" rx="${rx * .95}" ry="${ry * .35}" fill="#3a2b4f" opacity=".14"/>${donut ? `<ellipse cx="${cx}" cy="${cy + th}" rx="${rx * ir}" ry="${ry * ir}" fill="#ece6f5"/>` : ''}${g}${labels}${center}</svg>`;
+    /* ป้ายนอกวง: จัดเป็น 2 คอลัมน์ซ้าย/ขวา เว้นระยะไม่ให้ซ้อน */
+    this._pieOut = out.length; if (!allowOut) out.length = 0; // ไม่มีที่ด้านข้าง: ชิ้นเล็กดูยอดที่ป้ายสีด้านล่าง
+    const LH = narrow ? 34 : 38, cols = { L: [], R: [] };
+    out.forEach(x => { x.right = Math.cos(x.mid) >= 0; x.p1 = P(x.mid, 1, Math.sin(x.mid) > 0 ? th : 0); x.y = cy + (ry + th / 2) * 1.12 * Math.sin(x.mid); (x.right ? cols.R : cols.L).push(x); });
+    let H = cy + ry + th + 40, minY = 8;
+    ['L', 'R'].forEach(k => {
+      const arr = cols[k].sort((a, b) => a.y - b.y);
+      arr.forEach((x, i) => { const prev = i ? arr[i - 1].y + LH : minY + FS1; if (x.y < prev) x.y = prev; });
+      for (let i = arr.length - 2; i >= 0; i--) if (arr[i + 1].y - arr[i].y < LH) arr[i].y = arr[i + 1].y - LH;
+      arr.forEach((x, i) => { if (i && x.y - arr[i - 1].y < LH) x.y = arr[i - 1].y + LH; H = Math.max(H, x.y + LH); });
+    });
+    const topY = Math.min(0, ...out.map(x => x.y - FS1 - 4));
+    out.forEach(x => {
+      const ex = x.right ? cx + rx + 34 : cx - rx - 34, anchor = x.right ? 'start' : 'end';
+      const elbow = [x.right ? Math.max(x.p1[0] + 14, ex - (narrow ? 0 : 22)) : Math.min(x.p1[0] - 14, ex + (narrow ? 0 : 22)), x.y];
+      const tx = narrow ? ex : ex + (x.right ? 4 : -4), y2 = narrow ? x.y - 6 : x.y;
+      labels += `<g class="c3-lbl" data-i="${x.s.i}"><path d="M${f(x.p1)} L${f([elbow[0], y2])} ${narrow ? '' : `L${f([ex, x.y])}`}" stroke="${x.c}" stroke-width="1.8" fill="none"/><circle cx="${x.p1[0]}" cy="${x.p1[1]}" r="3.5" fill="${x.c}"/>
+        <text x="${tx}" y="${x.y - (narrow ? 10 : 2)}" text-anchor="${anchor}" class="c3-val" style="font-size:${FS1 - 2}px" fill="${c3shade(x.c, -.35)}">${x.txt}</text>${o.rate ? '' : `<text x="${tx}" y="${x.y + (narrow ? 4 : 14)}" text-anchor="${anchor}" class="c3-ax" style="font-size:${FS2}px">${esc(x.sub)}</text>`}</g>`;
+    });
+    const center = donut ? `<g class="c3-center"><text x="${cx}" y="${cy + th * .35}" text-anchor="middle" class="c3-ctr" style="font-size:${ctrFs.toFixed(1)}px" id="ctr_${elId}">${esc(ctrTxt)}</text><text x="${cx}" y="${cy + th * .35 + Math.max(17, ctrFs * .82 + 4)}" text-anchor="middle" class="c3-ax" style="font-size:${Math.max(11, ctrFs * .45).toFixed(1)}px" id="ctl_${elId}">รวมทั้งหมด</text></g>` : '';
+    return `<svg class="c3-svg" viewBox="0 ${topY} ${W} ${H - topY}">${this.defs(o)}<ellipse cx="${cx}" cy="${cy + th + 14}" rx="${rx * .95}" ry="${ry * .35}" fill="#3a2b4f" opacity=".14"/>${donut ? `<ellipse cx="${cx}" cy="${cy + th}" rx="${rx * ir}" ry="${ry * ir}" fill="#ece6f5"/>` : ''}${g}${labels}${center}</svg>`;
   },
   radar(elId, o, tot) {
     const W = this.w(o), R = Math.min(122, W * .26), cx = W / 2, cy = R + 44, H = cy + R + 46, n = o.labels.length, max = Math.max(...o.values.map(N)) || 1;
@@ -2342,7 +2419,12 @@ const C3 = {
     const pts = o.values.map((v, i) => P(i, Math.max(.04, N(v) / max)));
     g += `<polygon class="c3-grow-r" points="${pts.map(p => (p[0] + 8) + ',' + (p[1] + 10)).join(' ')}" fill="#3a2b4f" opacity=".18"/>
       <polygon class="c3-grow-r" points="${pts.map(p => p.join(',')).join(' ')}" fill="url(#rg_${o.key})" stroke="#7c6cf2" stroke-width="2.5" stroke-linejoin="round"/>`;
-    pts.forEach((p, i) => g += `<g class="c3-p c3-dot" ${this.ev(elId, i)}><circle cx="${p[0]}" cy="${p[1]}" r="9" fill="url(#g${i}_${o.key})" stroke="#fff" stroke-width="2.5"/>${N(o.values[i]) / max >= .15 ? `<text x="${p[0]}" y="${p[1] - 14}" text-anchor="middle" class="c3-val">${esc(this.pv(o, o.values[i], tot))}</text>` : ''}</g>`);
+    const rl = []; pts.forEach((p, i) => { let lab = '';
+      if (N(o.values[i]) / max >= .15) { const t = this.pv(o, o.values[i], tot), w = String(t).length * 7.2 + 6;
+        const cand = [[p[0], p[1] - 15], [p[0], p[1] + 26], [p[0] + w / 2 + 12, p[1] + 5], [p[0] - w / 2 - 12, p[1] + 5]];
+        const ok = cand.find(([x, y]) => !rl.some(q => Math.abs(q.x - x) < (q.w + w) / 2 && Math.abs(q.y - y) < 17));
+        if (ok) { rl.push({ x: ok[0], y: ok[1], w }); lab = `<text x="${ok[0]}" y="${ok[1]}" text-anchor="middle" class="c3-val">${esc(t)}</text>`; } }
+      g += `<g class="c3-p c3-dot" ${this.ev(elId, i)}><circle cx="${p[0]}" cy="${p[1]}" r="9" fill="url(#g${i}_${o.key})" stroke="#fff" stroke-width="2.5"/>${lab}</g>`; });
     const rg = `<radialGradient id="rg_${o.key}"><stop offset="0" stop-color="#c06cf0" stop-opacity=".55"/><stop offset="1" stop-color="#7c6cf2" stop-opacity=".35"/></radialGradient>`;
     return `<svg class="c3-svg" viewBox="0 0 ${W} ${H}">${this.defs(o).replace('</defs>', rg + '</defs>')}${g}</svg>`;
   },
@@ -2822,6 +2904,29 @@ V.guide = () => {
   <h3 class="g-h">คำถามที่พบบ่อย & แก้ปัญหา</h3>
   <div class="g-faq">${GUIDE_FAQ.filter(f => !S.gq || (f[0] + f[1]).toLowerCase().includes(S.gq.toLowerCase())).map(([q, a]) => `<details class="card g-q"><summary>❓ ${q}</summary><p>${a}</p></details>`).join('')}</div>`;
 };
+
+/* ======================= เมาส์: มือเมื่อชี้ · หน้าการ์ตูนเด็กมัดแกละเมื่ออยู่นิ่ง ======================= */
+const GIRL_SVG = `<svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="gF" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffd6b8"/></radialGradient>
+<linearGradient id="gH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a3a"/><stop offset="1" stop-color="#3d2a22"/></linearGradient><linearGradient id="gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ec4"/><stop offset="1" stop-color="#f2557a"/></linearGradient></defs>
+<g class="pt pl"><circle cx="17" cy="52" r="17" fill="url(#gH)"/><circle cx="12" cy="46" r="5" fill="#fff" opacity=".18"/></g>
+<g class="pt pr"><circle cx="103" cy="52" r="17" fill="url(#gH)"/><circle cx="98" cy="46" r="5" fill="#fff" opacity=".18"/></g>
+<path d="M27 40 l-9 -8 l2 14 Z M93 40 l9 -8 l-2 14 Z" fill="url(#gR)"/><circle cx="27" cy="40" r="5" fill="url(#gR)"/><circle cx="93" cy="40" r="5" fill="url(#gR)"/>
+<ellipse cx="60" cy="62" rx="38" ry="37" fill="url(#gF)"/>
+<path d="M22 58 C22 28 40 16 60 16 C80 16 98 28 98 58 C92 44 84 36 72 33 C70 40 62 44 52 43 C46 42 42 38 41 34 C32 38 26 46 22 58 Z" fill="url(#gH)"/>
+<path d="M44 22 C52 18 62 18 70 21" stroke="#fff" stroke-opacity=".25" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g class="eyes" fill="none" stroke="#3d2a22" stroke-width="3.4" stroke-linecap="round"><path d="M40 63 q6 -7 12 0"/><path d="M68 63 q6 -7 12 0"/></g>
+<ellipse cx="38" cy="75" rx="7" ry="4.5" fill="#ff8fb0" opacity=".55"/><ellipse cx="82" cy="75" rx="7" ry="4.5" fill="#ff8fb0" opacity=".55"/>
+<path d="M50 77 q10 11 20 0 q-10 4 -20 0 Z" fill="#e2456f" stroke="#b8324f" stroke-width="1.6" stroke-linejoin="round"/><path d="M55 80 q5 3 10 0" stroke="#ffb3c6" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+(function cursorFx() {
+  if (!window.matchMedia || !matchMedia('(pointer:fine)').matches) return;
+  const el = document.createElement('div'); el.className = 'idle-girl'; el.innerHTML = GIRL_SVG; document.body.appendChild(el);
+  let t = null, x = -200, y = -200;
+  const hide = () => { document.body.classList.remove('cur-idle'); el.classList.remove('on'); };
+  const show = () => { el.style.transform = `translate(${x - 30}px,${y - 28}px)`; document.body.classList.add('cur-idle'); el.classList.add('on'); };
+  document.addEventListener('mousemove', e => { x = e.clientX; y = e.clientY; hide(); clearTimeout(t); t = setTimeout(show, 1800); }, { passive: true });
+  ['mousedown', 'keydown', 'wheel', 'scroll'].forEach(ev => document.addEventListener(ev, () => { hide(); clearTimeout(t); t = setTimeout(show, 1800); }, { passive: true }));
+  document.addEventListener('mouseleave', () => { clearTimeout(t); hide(); });
+})();
 
 /* ======================= DEMO AUTH (โหมดเดโม: ผู้ใช้เก็บในเบราว์เซอร์) ======================= */
 async function sha(t) {
