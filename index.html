@@ -716,6 +716,9 @@ body.side-mini .nav-ind{left:12px;right:12px}
 .side-user{background:linear-gradient(135deg,#fff,#f1ebfc)!important;border-color:#e6def3!important;color:#3f355a;box-shadow:0 3px 0 #e6def3,0 10px 18px -10px rgba(90,70,140,.35)}
 .side-user small{color:#8a80a6!important}
 .lg-demo{margin-top:12px;display:flex;flex-direction:column;gap:8px;align-items:center}
+/* โลโก้เมนูซ้าย: แสดงเฉพาะโลโก้ */
+.brand .bn,.brand .bs{display:none!important}
+.brand{padding-bottom:18px}
 
 </style>
 </head>
@@ -755,7 +758,7 @@ var Logic = (function () {
     Customers: ['id', 'hn', 'name', 'nickname', 'phone', 'gender', 'birthdate', 'address', 'allergy', 'disease', 'skinType', 'source', 'note', 'createdAt'],
     Staff: ['id', 'name', 'role', 'phone', 'active'],
     Rooms: ['id', 'name', 'active'],
-    Services: ['id', 'code', 'name', 'category', 'price', 'duration', 'active'],
+    Services: ['id', 'code', 'name', 'category', 'price', 'duration', 'active', 'commission', 'repeatDays'],
     Courses: ['id', 'name', 'description', 'price', 'validDays', 'items', 'image', 'active'],
     Appointments: ['id', 'date', 'time', 'customerId', 'serviceId', 'staffId', 'roomId', 'status', 'note', 'createdAt', 'duration'],
     Invoices: ['id', 'no', 'datetime', 'customerId', 'subtotal', 'discount', 'total', 'payMethod', 'status', 'staffId', 'note', 'createdBy', 'sellerUser'],
@@ -763,7 +766,7 @@ var Logic = (function () {
     CustomerCourses: ['id', 'customerId', 'courseId', 'name', 'invoiceId', 'purchaseDate', 'expireDate', 'items', 'status'],
     Treatments: ['id', 'no', 'date', 'time', 'customerId', 'customerCourseId', 'serviceId', 'serviceName', 'staffId', 'roomId', 'area', 'detail', 'result', 'products', 'nextDate', 'photoBefore', 'photoAfter', 'appointmentId', 'createdBy'],
     Products: ['id', 'code', 'name', 'category', 'unit', 'reorder', 'sellable', 'price', 'active'],
-    Lots: ['id', 'productId', 'lotNo', 'qty', 'expDate', 'receivedDate', 'cost'],
+    Lots: ['id', 'productId', 'lotNo', 'qty', 'expDate', 'receivedDate', 'cost', 'unitCost'],
     Holidays: ['id', 'date', 'name']
   };
   var EDITABLE = { Customers: 1, Staff: 1, Rooms: 1, Services: 1, Courses: 1, Appointments: 1, Products: 1, Settings: 1, Holidays: 1 };
@@ -948,7 +951,7 @@ var Logic = (function () {
       case 'receive':
         var prd = get(db, 'Products', p.productId); if (!prd) throw new Error('กรุณาเลือกสินค้า');
         if (num(p.qty) <= 0) throw new Error('จำนวนต้องมากกว่า 0');
-        db.Lots.push({ id: uid('LT'), productId: prd.id, lotNo: p.lotNo || '-', qty: String(num(p.qty)), expDate: p.expDate || '', receivedDate: p.receivedDate || today, cost: String(num(p.cost)) });
+        db.Lots.push({ id: uid('LT'), productId: prd.id, lotNo: p.lotNo || '-', qty: String(num(p.qty)), expDate: p.expDate || '', receivedDate: p.receivedDate || today, cost: String(num(p.cost)), unitCost: String(num(p.qty) ? +(num(p.cost) / num(p.qty)).toFixed(4) : 0) });
         ch.Lots = 1; break;
 
       case 'adjustLot':
@@ -969,7 +972,9 @@ var Logic = (function () {
     add('Settings', [
       { key: 'clinicName', value: 'SKN clinic' }, { key: 'phone', value: '' }, { key: 'address', value: '' }, { key: 'taxId', value: '' },
       { key: 'oneTimeDays', value: '90' }, { key: 'nearExpiryDays', value: '60' }, { key: 'logoUrl', value: 'logo.jpg' },
-      { key: 'loginImage', value: '' }, { key: 'loginTagline', value: 'งามอย่างมั่นใจ ดูแลด้วยหัวใจ' }]);
+      { key: 'loginImage', value: '' }, { key: 'loginTagline', value: 'งามอย่างมั่นใจ ดูแลด้วยหัวใจ' },
+      { key: 'salesCommPct', value: '3' }, { key: 'targetClinic', value: '300000' }, { key: 'openStart', value: '10:00' }, { key: 'openEnd', value: '20:00' },
+      { key: 'openHours', value: 'เปิดทุกวัน 10:00 – 20:00 น.' }, { key: 'lineId', value: '' }, { key: 'facebook', value: '' }, { key: 'mapUrl', value: '' }]);
     var HD = [['2026-01-01', 'วันขึ้นปีใหม่'], ['2026-01-02', 'วันหยุดราชการเพิ่มเป็นกรณีพิเศษ'], ['2026-03-03', 'วันมาฆบูชา'], ['2026-04-06', 'วันจักรี'],
       ['2026-04-13', 'วันสงกรานต์'], ['2026-04-14', 'วันสงกรานต์'], ['2026-04-15', 'วันสงกรานต์'], ['2026-05-01', 'วันแรงงานแห่งชาติ'], ['2026-05-04', 'วันฉัตรมงคล'],
       ['2026-05-13', 'วันพืชมงคล'], ['2026-05-31', 'วันวิสาขบูชา'], ['2026-06-01', 'ชดเชยวันวิสาขบูชา'], ['2026-06-03', 'วันเฉลิมพระชนมพรรษา สมเด็จพระราชินี'],
@@ -983,12 +988,12 @@ var Logic = (function () {
     add('Holidays', HD.map(function (h, i) { return { id: 'HD' + (i + 1), date: h[0], name: h[1] }; }));
     add('Rooms', [{ id: 'RM1', name: 'ห้องทรีตเมนต์ 1', active: '1' }, { id: 'RM2', name: 'ห้องเลเซอร์ 1', active: '1' }, { id: 'RM3', name: 'ห้องหัตถการ 1', active: '1' }]);
     add('Services', [
-      { id: 'SV1', code: 'FC-HYD', name: 'Hydrating Facial', category: 'ทรีตเมนต์หน้า', price: 1500, duration: 60, active: '1' },
-      { id: 'SV2', code: 'LS-PICO', name: 'Pico Laser', category: 'เลเซอร์', price: 2900, duration: 45, active: '1' },
-      { id: 'SV3', code: 'HF-LIFT', name: 'HIFU Lift', category: 'ยกกระชับ', price: 8900, duration: 90, active: '1' },
-      { id: 'SV4', code: 'BTX-JAW', name: 'Botox กราม', category: 'โบท็อกซ์', price: 5900, duration: 30, active: '1' },
-      { id: 'SV5', code: 'FIL-1', name: 'ฟิลเลอร์ (1 ซีซี)', category: 'ฟิลเลอร์', price: 12000, duration: 45, active: '1' },
-      { id: 'SV6', code: 'LS-HAIR', name: 'เลเซอร์กำจัดขนรักแร้', category: 'เลเซอร์', price: 1900, duration: 30, active: '1' }]);
+      { id: 'SV1', code: 'FC-HYD', name: 'Hydrating Facial', category: 'ทรีตเมนต์หน้า', price: 1500, duration: 60, active: '1', commission: 150, repeatDays: 30 },
+      { id: 'SV2', code: 'LS-PICO', name: 'Pico Laser', category: 'เลเซอร์', price: 2900, duration: 45, active: '1', commission: 300, repeatDays: 30 },
+      { id: 'SV3', code: 'HF-LIFT', name: 'HIFU Lift', category: 'ยกกระชับ', price: 8900, duration: 90, active: '1', commission: 800, repeatDays: 180 },
+      { id: 'SV4', code: 'BTX-JAW', name: 'Botox กราม', category: 'โบท็อกซ์', price: 5900, duration: 30, active: '1', commission: 600, repeatDays: 120 },
+      { id: 'SV5', code: 'FIL-1', name: 'ฟิลเลอร์ (1 ซีซี)', category: 'ฟิลเลอร์', price: 12000, duration: 45, active: '1', commission: 1200, repeatDays: 270 },
+      { id: 'SV6', code: 'LS-HAIR', name: 'เลเซอร์กำจัดขนรักแร้', category: 'เลเซอร์', price: 1900, duration: 30, active: '1', commission: 150, repeatDays: 30 }]);
     add('Courses', [
       { id: 'CO1', name: 'Pico Laser 5 ครั้ง', description: 'เลเซอร์ลดจุดด่างดำ ผิวกระจ่างใส', price: 12500, validDays: 180, items: JSON.stringify([{ serviceId: 'SV2', qty: 5 }]), active: '1' },
       { id: 'CO2', name: 'แพ็กหน้าใส Glow Set', description: 'Pico 5 ครั้ง + Hydrating Facial 5 ครั้ง', price: 16900, validDays: 240, items: JSON.stringify([{ serviceId: 'SV1', qty: 5 }, { serviceId: 'SV2', qty: 5 }]), active: '1' },
@@ -1011,10 +1016,10 @@ var Logic = (function () {
       var U = { name: 'ผู้ดูแลระบบ', username: 'admin', role: 'admin' };
       var R = function (a, p) { return run(db, a, p, U).result; };
       R('receive', { productId: 'PD1', lotNo: 'BT2601', qty: 600, expDate: addDays(today, 300), cost: 9000 });
-      R('receive', { productId: 'PD2', lotNo: 'HA2602', qty: 14, expDate: addDays(today, 420) });
-      R('receive', { productId: 'PD3', lotNo: 'EM2511', qty: 120, expDate: addDays(today, 45) });
-      R('receive', { productId: 'PD4', lotNo: 'SR2603', qty: 5, expDate: addDays(today, 600) });
-      R('receive', { productId: 'PD5', lotNo: 'SN2604', qty: 36, expDate: addDays(today, 540) });
+      R('receive', { productId: 'PD2', lotNo: 'HA2602', qty: 14, expDate: addDays(today, 420), cost: 42000 });
+      R('receive', { productId: 'PD3', lotNo: 'EM2511', qty: 120, expDate: addDays(today, 45), cost: 1200 }); R('receive', { productId: 'PD3', lotNo: 'EM2604', qty: 300, expDate: addDays(today, 400), cost: 3000 }); R('receive', { productId: 'PD1', lotNo: 'BT2605', qty: 800, expDate: addDays(today, 500), cost: 12000 });
+      R('receive', { productId: 'PD4', lotNo: 'SR2603', qty: 5, expDate: addDays(today, 600), cost: 2500 });
+      R('receive', { productId: 'PD5', lotNo: 'SN2604', qty: 36, expDate: addDays(today, 540), cost: 10800 });
       var cs = [
         { name: 'คุณกมลชนก แสงทอง', nickname: 'มิ้น', phone: '0891234567', gender: 'หญิง', birthdate: '1994-03-12', skinType: 'ผิวผสม', source: 'Facebook', allergy: '' },
         { name: 'คุณศุภวิชญ์ เดชะ', nickname: 'ภู', phone: '0819876543', gender: 'ชาย', birthdate: '1989-11-02', skinType: 'ผิวมัน', source: 'Walk-in', allergy: '' },
@@ -1044,7 +1049,19 @@ var Logic = (function () {
       R('save', { table: 'Appointments', record: { date: addDays(today, 1), time: '15:00', customerId: ids[2], serviceId: 'SV2', staffId: 'ST1', roomId: 'RM2' } });
       // ลูกค้าเพิ่ม + ยอดขายย้อนหลัง 12 เดือน + นัดหมายหลายสถานะ (สำหรับโหมดเดโม)
       var more = [['คุณวรัญญา ทองดี', 'วาวา', 'Instagram'], ['คุณชลธิชา มีสุข', 'ชล', 'Google'], ['คุณปวีณา ศรีงาม', 'ปุ๊ก', 'Facebook'], ['คุณธนพร แก้วใส', 'ตาล', 'TikTok']];
-      more.forEach(function (m, i) { ids.push(R('save', { table: 'Customers', record: { name: m[0], nickname: m[1], source: m[2], phone: '08' + (60000000 + i * 1111111), gender: 'หญิง', skinType: ['ผิวมัน', 'ผิวผสม', 'ผิวแห้ง', 'ผิวปกติ'][i] } }).id); });
+      more.forEach(function (m, i) { ids.push(R('save', { table: 'Customers', record: { name: m[0], nickname: m[1], source: m[2], phone: '08' + (60000000 + i * 1111111), gender: 'หญิง', skinType: ['ผิวมัน', 'ผิวผสม', 'ผิวแห้ง', 'ผิวปกติ'][i], birthdate: i < 2 ? (1990 + i * 3) + today.slice(4, 7) + '-' + pad(5 + i * 9, 2) : '' } }).id); });
+      var PH = function (after, hue) { var sp = ''; if (!after) for (var q = 0; q < 26; q++) sp += '<circle cx="' + (60 + (q * 53) % 280) + '" cy="' + (90 + (q * 37) % 180) + '" r="' + (3 + q % 4) + '" fill="#9a5b3c" opacity=".45"/>';
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><radialGradient id="g" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="' + (after ? '#ffe9dc' : '#f0c4a4') + '"/><stop offset="1" stop-color="' + (after ? '#f3c9b0' : '#c98d6b') + '"/></radialGradient></defs><rect width="400" height="300" fill="url(#g)"/><ellipse cx="200" cy="160" rx="120" ry="140" fill="' + (after ? '#ffe4d2' : '#e8b28f') + '" opacity=".7"/>' + sp + (after ? '<circle cx="150" cy="110" r="40" fill="#fff" opacity=".35"/>' : '') + '<text x="16" y="284" font-family="sans-serif" font-size="18" fill="#fff" font-weight="bold">' + (after ? 'หลังทำ' : 'ก่อนทำ') + ' · ภาพตัวอย่าง</text></svg>'); };
+      var TPL = [['SV4', 'PD1', 50, 'กรามทั้ง 2 ข้าง', 'ST2'], ['SV2', 'PD3', 10, 'ใบหน้า', 'ST1'], ['SV5', 'PD2', 1, 'ใต้ตา/ร่องแก้ม', 'ST1'], ['SV1', '', 0, 'ใบหน้า', 'ST3'], ['SV3', 'PD3', 15, 'กรอบหน้า', 'ST2'], ['SV6', 'PD3', 5, 'รักแร้', 'ST3']];
+      var HRS = ['10:30', '11:00', '13:00', '14:30', '15:00', '16:30', '18:00', '19:00'];
+      for (var tq = 0; tq < 34; tq++) {
+        var dago = 2 + tq * 3 + (tq % 4), tp = TPL[tq % TPL.length], cu = ids[(tq * 5) % ids.length];
+        if (tq < 4) cu = ids[3]; // ลูกค้าที่หายไปนาน (มาครั้งสุดท้าย > 60 วัน) จะอยู่ท้ายลิสต์
+        R('treat', { customerId: ids[(tq * 5 + 1) % ids.length], serviceId: tp[0], staffId: tp[4], roomId: ['RM1', 'RM2', 'RM3'][tq % 3], date: addDays(today, -dago), time: HRS[(tq * 3) % HRS.length], area: tp[3], detail: 'บันทึกตัวอย่าง', result: 'ผลดี ไม่มีผลข้างเคียง',
+          products: tp[1] ? [{ productId: tp[1], qty: tp[2] }] : [], photoBefore: tq < 6 ? PH(false) : '', photoAfter: tq < 6 ? PH(true) : '' });
+      }
+      R('treat', { customerId: ids[6], serviceId: 'SV4', staffId: 'ST2', roomId: 'RM3', date: addDays(today, -115), time: '14:00', area: 'กราม', products: [{ productId: 'PD1', qty: 50 }] });
+      R('treat', { customerId: ids[7], serviceId: 'SV1', staffId: 'ST3', roomId: 'RM1', date: addDays(today, -95), time: '11:00', area: 'ใบหน้า', products: [] });
       var sellers = ['admin', 'nok', 'fern'], cos = [['CO1', 12500], ['CO2', 16900], ['CO3', 10900], ['CO4', 4500], ['CO5', 8900]], pays = ['เงินสด', 'โอนเงิน', 'QR พร้อมเพย์', 'บัตรเครดิต'];
       var AU = { name: 'ระบบ', username: 'admin', role: 'admin' };
       for (var mth = 1; mth <= 11; mth++) {
@@ -2614,7 +2631,7 @@ $('#gsearch').addEventListener('keydown', e => {
 (async function init() {
   if (isDemo()) {
     let d = null; try { d = JSON.parse(lsGet('skn_demo') || 'null'); } catch (e) { }
-    if (!d || !d.Customers || lsGet('skn_demo_v') !== '5') { d = {}; Logic.seed(d, true); lsSet('skn_demo_v', '5'); }
+    if (!d || !d.Customers || lsGet('skn_demo_v') !== '6') { d = {}; Logic.seed(d, true); lsSet('skn_demo_v', '6'); }
     if (!d.Users) d.Users = [
       { username: 'admin', hash: await sha('skn1234'), name: 'ผู้ดูแลระบบ', position: 'ผู้จัดการคลินิก', phone: '', role: 'admin', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
       { username: 'nok', hash: await sha('123456'), name: 'นกน้อย ใจงาม', position: 'พนักงานขาย', phone: '0822222222', role: 'staff', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
