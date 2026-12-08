@@ -849,6 +849,28 @@ body.cur-idle,body.cur-idle *{cursor:none!important}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.2)}}
 @media (prefers-reduced-motion:reduce){.idle-girl.on svg,.idle-girl.on .pl,.idle-girl.on .pr{animation:none}}
 
+/* ===== กราฟเทรนด์ 3 มิติ ===== */
+.trend-grid{margin-top:18px}
+.trend-grid h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.trend-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 6px}
+.trend-kpi>div{border-radius:14px;padding:10px 12px;background:linear-gradient(160deg,#fbf8ff,#fff);border:1px solid #eee6f6;box-shadow:inset 0 1px 0 #fff,0 3px 0 #ece4f5}
+.trend-kpi>div>span{display:block}.trend-kpi b{font-size:20px;color:#3f355a}.trend-kpi b.up{color:#14a88d}.trend-kpi b.down{color:#e64672}
+.trend-top{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}
+.tt{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 5px;border-radius:99px;background:color-mix(in srgb,var(--c) 10%,#fff);border:1px solid color-mix(in srgb,var(--c) 30%,#fff);font-size:13.5px;box-shadow:0 2px 0 color-mix(in srgb,var(--c) 20%,#fff)}
+.tt b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));box-shadow:0 2px 0 color-mix(in srgb,var(--c) 70%,#000)}
+.tt em{font-style:normal;color:#8a7f9e;font-size:12.5px}
+.t3-line{stroke-dasharray:1;stroke-dashoffset:1;animation:t3draw 1.4s cubic-bezier(.4,.1,.2,1) var(--d) forwards}
+@keyframes t3draw{to{stroke-dashoffset:0}}
+.t3-area,.t3-rib{opacity:0;animation:t3fade .9s ease calc(var(--d) + .5s) forwards}.t3-rib{--o:.85}
+@keyframes t3fade{to{opacity:var(--o,1)}}
+.t3-dot{opacity:0;transform-box:fill-box;transform-origin:center;animation:t3pop .5s cubic-bezier(.3,1.8,.5,1) forwards}
+@keyframes t3pop{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
+.t3-dot:hover{transform:scale(1.4)}
+.t3-v{opacity:0;animation:t3fade .5s ease forwards}
+.t3 .c3-tip{min-width:170px}
+.c3-leg button.off{opacity:.4;filter:grayscale(.8)}
+@media (max-width:760px){.trend-kpi b{font-size:16px}}
+
 </style>
 </head>
 <body>
@@ -1251,6 +1273,13 @@ var Logic = (function () {
           else if (roll < .86) { var sv4 = pick(SVS); its2.push({ type: 'service', refId: sv4[0], qty: 1, price: sv4[1] }); }
           if (rnd() < .3 || !its2.length) its2.push(rnd() < .5 ? { type: 'product', refId: 'PD5', qty: 1 + Math.floor(rnd() * 2), price: 890 } : { type: 'product', refId: 'PD4', qty: 1, price: 1290 });
           T('sell', { customerId: cu2, items: its2, payMethod: pick(PAY), discount: rnd() < .2 ? 500 : 0, date: dt2, sellerUser: pick(SELL), staffId: pick(DOC) });
+        }
+      }
+      for (var m3 = 12; m3 <= 35; m3++) { // ย้อนหลังอีก 2 ปี (ใช้กับกราฟเทรนด์รายปี)
+        var b3 = new Date(+today.slice(0, 4), +today.slice(5, 7) - 1 - m3, 1), dim3 = new Date(b3.getFullYear(), b3.getMonth() + 1, 0).getDate(), n3 = 5 + Math.floor((35 - m3) / 4) + Math.floor(rnd() * 4);
+        for (var k3 = 0; k3 < n3; k3++) {
+          var co3 = rnd() < .75 ? pick(COS) : null, sv8 = co3 ? null : pick(SVS);
+          T('sell', { customerId: pick(loyal.concat(lost)), items: [co3 ? { type: 'course', refId: co3[0], qty: 1, price: co3[1] } : { type: 'service', refId: sv8[0], qty: 1, price: sv8[1] }], payMethod: pick(PAY), date: b3.getFullYear() + '-' + pad(b3.getMonth() + 1, 2) + '-' + pad(1 + Math.floor(rnd() * dim3), 2), sellerUser: pick(['admin', 'nok', 'fern']), staffId: pick(DOC) });
         }
       }
       db.Invoices.forEach(function (iv) { iv.datetime = iv.datetime.slice(0, 10) + ' ' + ['10:', '11:', '13:', '14:', '15:', '16:', '17:', '18:', '19:'][Math.floor(rnd() * 9)] + pad(Math.floor(rnd() * 60), 2); });
@@ -2698,10 +2727,10 @@ V.dashboard = () => {
   const tab = S.dtab || 'ov';
   if (tab === 'fin' && !isAdmin()) S.dtab = 'ov';
   const head = dashTabs();
-  if ((S.dtab || 'ov') === 'ov') return V.dashOverview().replace('<div class="alerts"', head + '<div class="alerts"') + insOverviewExtra();
+  if ((S.dtab || 'ov') === 'ov') return V.dashOverview().replace('<div class="alerts"', head + '<div class="alerts"') + insOverviewExtra() + trendCards();
   return V.dashOverview().split('<div class="alerts"')[0] + head + ({ cus: insCus, ops: insOps, fin: insFin, gal: insGal })[S.dtab]();
 };
-AF.dashboard = () => { const t = S.dtab || 'ov'; if (t === 'ov') { AF.dashOverview(); } else (AF['ins_' + t] || (() => { }))(); };
+AF.dashboard = () => { const t = S.dtab || 'ov'; if (t === 'ov') { AF.dashOverview(); mountTrends(); } else (AF['ins_' + t] || (() => { }))(); };
 function insOverviewExtra() {
   const ym = today().slice(0, 7), me = isAdmin() ? '' : S.user.username;
   const val = me ? ssData(ym, 'all', me, '').total : invAlive().filter(i => i.datetime.slice(0, 7) === ym).reduce((s, i) => s + N(i.total), 0);
@@ -2800,6 +2829,124 @@ function renderFooter() {
     <div class="ft-col"><h4>${I.clock} เวลาทำการ</h4><p>${esc(hours)}</p><h4 style="margin-top:12px">${I.phone} ติดต่อ</h4><p>${ph ? `<a href="tel:${esc(ph)}">${esc(ph)}</a>` : '<span class="ft-muted">-</span>'}</p></div>
     <div class="ft-col ft-social">${lineUrl ? `<a class="soc line" href="${esc(lineUrl)}" target="_blank" rel="noopener"><b>LINE</b><span>${esc(line)}</span></a>` : ''}${fbUrl ? `<a class="soc fb" href="${esc(fbUrl)}" target="_blank" rel="noopener"><b>f</b><span>Facebook</span></a>` : ''}${!lineUrl && !fbUrl ? '<span class="ft-muted">เพิ่ม LINE / Facebook ได้ที่ ตั้งค่า → ข้อมูลคลินิก</span>' : ''}</div>
     <div class="ft-bot">© ${new Date().getFullYear() + 543} ${esc(name)} · ระบบประวัติลูกค้าและบริการความงาม · ข้อมูลผู้รับบริการคุ้มครองตาม PDPA</div></div>`;
+}
+
+/* ======================= กราฟเทรนด์ 3 มิติ (เส้นริบบอน + พื้นที่ไล่สี) ======================= */
+const T3 = {
+  store: {},
+  /** o: {labels, series:[{name, values, color}], fmt(v), short(v)} */
+  mount(id, o) {
+    const el = document.getElementById(id); if (!el) return;
+    o.el = el; o.off = o.off || {}; this.store[id] = o; this.draw(id);
+  },
+  path(pts) { // เส้นโค้งนุ่ม (Catmull-Rom → Bezier)
+    if (pts.length < 2) return pts.length ? `M${pts[0][0]} ${pts[0][1]}` : '';
+    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2, t = .18;
+      d += ` C${(p1[0] + (p2[0] - p0[0]) * t).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) * t).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) * t).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) * t).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+    }
+    return d;
+  },
+  draw(id) {
+    const o = this.store[id], W = Math.max(330, Math.min(980, o.el.clientWidth || 640)), small = W < 480, H = small ? 270 : 320;
+    const L = small ? 44 : 58, R = 26, T = 34, B = 40, n = o.labels.length, DZ = 9;
+    const act = o.series.filter(s => !o.off[s.name]), all = act.length ? act : o.series;
+    const max = Math.max(1, ...all.flatMap(s => s.values.map(N))) * 1.15;
+    const X = i => L + (n === 1 ? (W - L - R) / 2 : (W - L - R) * i / (n - 1)), Y = v => H - B - (H - T - B) * N(v) / max;
+    const sh = o.short || (v => v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1000 ? (v / 1000).toFixed(v >= 1e5 ? 0 : 1) + 'k' : Math.round(v));
+    let g = `<defs><filter id="tg_${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="ts_${id}"><feGaussianBlur stdDeviation="5"/></filter>`;
+    o.series.forEach((s, k) => g += `<linearGradient id="ta${k}_${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity=".42"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient>
+      <linearGradient id="tl${k}_${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c3shade(s.color, .25)}"/><stop offset="1" stop-color="${c3shade(s.color, -.15)}"/></linearGradient>
+      <radialGradient id="tb${k}_${id}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c3shade(s.color, .2)}"/><stop offset="1" stop-color="${c3shade(s.color, -.35)}"/></radialGradient>`);
+    g += '</defs>';
+    for (let k = 0; k <= 4; k++) { const y = T + (H - T - B) * k / 4, v = max * (1 - k / 4); g += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" class="c3-grid"/><text x="${L - 8}" y="${y + 4}" text-anchor="end" class="c3-ax">${sh(v)}</text>`; }
+    // พื้นเอียง 3 มิติ
+    g += `<path d="M${L} ${H - B} L${L + 12} ${H - B + 10} L${W - R + 12} ${H - B + 10} L${W - R} ${H - B} Z" fill="#efe7f6" opacity=".8"/>`;
+    const lw = Math.max(...o.labels.map(l => String(l).length)) * 6.6 + 10, every = Math.max(1, Math.ceil(n * lw / (W - L - R)));
+    const shown = o.labels.map((_, i) => i).filter(i => i % every === 0); if (shown[shown.length - 1] !== n - 1) { if (n - 1 - shown[shown.length - 1] < every) shown.pop(); shown.push(n - 1); }
+    o.labels.forEach((l, i) => { if (shown.includes(i)) g += `<text x="${X(i)}" y="${H - B + 26}" text-anchor="middle" class="c3-ax c3-lb">${esc(l)}</text>`; });
+    const vl = [], one = all.length === 1;
+    o.series.forEach((s, k) => {
+      if (o.off[s.name] && act.length) return;
+      const pts = s.values.map((v, i) => [X(i), Y(v)]), d = this.path(pts), base = H - B;
+      const area = d + ` L${pts[n - 1][0]} ${base} L${pts[0][0]} ${base} Z`;
+      const rib = d + ' ' + this.path(pts.slice().reverse().map(p => [p[0] + 6, p[1] + DZ])).replace(/^M/, 'L') + ' Z';
+      g += `<g class="t3-s" data-s="${k}" style="--d:${k * 160}ms">
+        <path d="${area}" fill="url(#ta${k}_${id})" class="t3-area"/>
+        <path d="${d}" transform="translate(7 12)" stroke="#3a2b4f" stroke-opacity=".22" stroke-width="7" fill="none" filter="url(#ts_${id})"/>
+        <path d="${rib}" fill="${c3shade(s.color, -.38)}" opacity=".85" class="t3-rib"/>
+        <path d="${d}" stroke="url(#tl${k}_${id})" stroke-width="${one ? 5 : 4}" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" class="t3-line" filter="url(#tg_${id})"/>
+        ${pts.map((p, i) => `<g class="t3-dot" style="animation-delay:${600 + i * 45 + k * 120}ms"><ellipse cx="${p[0] + 3}" cy="${p[1] + 9}" rx="6" ry="2.5" fill="#3a2b4f" opacity=".18"/><circle cx="${p[0]}" cy="${p[1]}" r="${one ? 7 : 5.5}" fill="url(#tb${k}_${id})" stroke="#fff" stroke-width="2"/></g>`).join('')}
+      </g>`;
+      // ป้ายค่า: เส้นเดียวแสดงทุกจุด (หลบกัน) · หลายเส้นแสดงจุดสุดท้าย
+      (one ? pts.map((p, i) => i) : [n - 1]).forEach(i => {
+        const v = N(s.values[i]); if (!v && one) return;
+        const t = one ? (o.fmt && !small && n <= 8 ? o.fmt(v) : (o.pre || '') + sh(v)) : (o.pre || '') + sh(v), w = String(t).length * 7.4 + 8;
+        let x = pts[i][0], y = pts[i][1] - 14; if (!one) { x += 8; }
+        while (vl.some(q => Math.abs(q.x - x) < (q.w + w) / 2 && Math.abs(q.y - y) < 16)) y -= 16;
+        vl.push({ x, y, w });
+        g += `<text x="${x}" y="${y}" text-anchor="${one ? 'middle' : 'start'}" class="c3-val t3-v" style="animation-delay:${900 + i * 45}ms${one ? '' : ';fill:' + c3shade(s.color, -.35)}">${t}</text>`;
+      });
+    });
+    // แถบโฮเวอร์
+    const cw = (W - L - R) / Math.max(1, n - 1);
+    g += o.labels.map((_, i) => `<rect x="${X(i) - cw / 2}" y="${T}" width="${cw}" height="${H - T - B}" fill="transparent" onmousemove="T3.tip(event,'${id}',${i})" onmouseleave="T3.tip(null,'${id}')"/>`).join('');
+    g += `<line class="t3-guide" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="#a99260" stroke-dasharray="4 4" opacity="0"/>`;
+    const leg = o.series.length > 1 ? `<div class="c3-leg">${o.series.map(s => `<button class="${o.off[s.name] ? 'off' : ''}" onclick="T3.toggle('${id}','${esc(s.name).replace(/'/g, '')}')"><i style="background:linear-gradient(135deg,${c3shade(s.color, .25)},${c3shade(s.color, -.2)})"></i>${esc(s.name)}<b>${(o.pre || '') + sh(s.values.reduce((a, b) => a + N(b), 0))}</b></button>`).join('')}</div>` : '';
+    o.el.innerHTML = `<div class="c3-stage t3"><svg class="c3-svg" viewBox="0 0 ${W} ${H}">${g}</svg><div class="c3-tip"></div></div>${leg}`;
+    o.X = X;
+  },
+  toggle(id, name) { const o = this.store[id]; o.off[name] = !o.off[name]; if (o.series.every(s => o.off[s.name])) o.off = {}; this.draw(id); },
+  tip(e, id, i) {
+    const o = this.store[id]; if (!o) return; const t = o.el.querySelector('.c3-tip'), gl = o.el.querySelector('.t3-guide');
+    if (!e) { t.style.opacity = 0; gl.setAttribute('opacity', 0); return; }
+    const st = o.el.querySelector('.c3-stage').getBoundingClientRect();
+    gl.setAttribute('x1', o.X(i)); gl.setAttribute('x2', o.X(i)); gl.setAttribute('opacity', .8);
+    t.innerHTML = `<b>${esc(o.labels[i])}</b>` + o.series.filter(s => !o.off[s.name]).map(s => `<br><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${s.color};margin-right:5px"></i>${esc(s.name)}: <b>${esc(o.fmt ? o.fmt(N(s.values[i])) : nfmt(s.values[i]))}</b>${o.growth && i ? (() => { const a = N(s.values[i - 1]), b = N(s.values[i]); return a ? ` <span style="color:${b >= a ? '#14a88d' : '#e64672'}">${b >= a ? '▲' : '▼'}${Math.abs((b - a) / a * 100).toFixed(1)}%</span>` : ''; })() : ''}`).join('');
+    t.style.opacity = 1; t.style.left = Math.min(st.width - 190, e.clientX - st.left + 14) + 'px'; t.style.top = (e.clientY - st.top - 20) + 'px';
+  }
+};
+/* ---------- ข้อมูลเทรนด์ ---------- */
+function revTrend(mode) {
+  const pool = salesPool(), by = {};
+  pool.forEach(i => { const k = mode === 'y' ? i.datetime.slice(0, 4) : i.datetime.slice(0, 7); by[k] = (by[k] || 0) + N(i.total); });
+  if (mode === 'y') {
+    const ys = Object.keys(by).sort(); if (!ys.length) ys.push(today().slice(0, 4));
+    const first = +ys[0], last = +today().slice(0, 4), Y = []; for (let y = first; y <= last; y++) Y.push(String(y));
+    return { labels: Y.map(y => 'พ.ศ. ' + (+y + 543)), series: [{ name: 'รายได้รวมทั้งปี', values: Y.map(y => by[y] || 0), color: '#7c6cf2' }] };
+  }
+  const ym = today().slice(0, 7), M = [...Array(12)].map((_, i) => ymShift(ym, i - 11));
+  const s = [{ name: '12 เดือนล่าสุด', values: M.map(m => by[m] || 0), color: '#7c6cf2' }];
+  const prev = M.map(m => by[ymShift(m, -12)] || 0); if (prev.some(v => v)) s.push({ name: 'ช่วงเดียวกันปีก่อน', values: prev, color: '#f7b733' });
+  return { labels: M.map(m => TM[+m.slice(5, 7) - 1] + ' ' + String(+m.slice(0, 4) + 543).slice(2)), series: s };
+}
+function svcTrend() {
+  const ym = today().slice(0, 7), M = [...Array(12)].map((_, i) => ymShift(ym, i - 11)), from = M[0];
+  const cnt = {}, by = {};
+  S.db.Treatments.filter(t => t.date.slice(0, 7) >= from).forEach(t => { const k = t.serviceName || nm('Services', t.serviceId); cnt[k] = (cnt[k] || 0) + 1; by[k + '|' + t.date.slice(0, 7)] = (by[k + '|' + t.date.slice(0, 7)] || 0) + 1; });
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]);
+  return { top: Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 5), labels: M.map(m => TM[+m.slice(5, 7) - 1] + ' ' + String(+m.slice(0, 4) + 543).slice(2)), series: top.map((k, i) => ({ name: k, values: M.map(m => by[k + '|' + m] || 0), color: C3_COLORS[i] })) };
+}
+function trendCards() {
+  const md = S.trMode || 'm', d = svcTrend(), rv = revTrend(md), tot = rv.series[0].values.reduce((a, b) => a + b, 0);
+  const v = rv.series[0].values, last = v[v.length - 1], prev = v[v.length - 2] || 0, gr = prev ? (last - prev) / prev * 100 : 0;
+  return `<div class="grid g2 trend-grid">
+    <div class="card dcard" style="--k:#7c6cf2"><h3>${I.chart.replace('<svg', '<svg width="18" style="vertical-align:-3px"')} เทรนด์รายได้${isAdmin() ? 'รวม' : 'ของฉัน'} ${md === 'y' ? 'รายปี' : 'รายเดือน'}
+      <div class="seg" style="margin-left:auto"><button class="${md === 'm' ? 'on' : ''}" onclick="S.trMode='m';render()">รายเดือน</button><button class="${md === 'y' ? 'on' : ''}" onclick="S.trMode='y';render()">รายปี</button></div></h3>
+      <div class="trend-kpi"><div><span class="mut sm">${md === 'y' ? 'รวมทุกปี' : 'รวม 12 เดือน'}</span><b>฿<span data-cu="${Math.round(tot)}">0</span></b></div>
+        <div><span class="mut sm">${md === 'y' ? 'ปีนี้เทียบปีก่อน' : 'เดือนนี้เทียบเดือนก่อน'}</span><b class="${gr >= 0 ? 'up' : 'down'}">${prev ? (gr >= 0 ? '▲ ' : '▼ ') + Math.abs(gr).toFixed(1) + '%' : '-'}</b></div>
+        <div><span class="mut sm">${md === 'y' ? 'เฉลี่ยต่อปี' : 'เฉลี่ยต่อเดือน'}</span><b>฿<span data-cu="${Math.round(tot / Math.max(1, v.length))}">0</span></b></div></div>
+      <div id="tRev"></div></div>
+    <div class="card dcard" style="--k:#f2557a"><h3>${I.spark.replace('<svg', '<svg width="18" style="vertical-align:-3px"')} เทรนด์บริการยอดนิยม (12 เดือน)</h3>
+      <div class="trend-top">${d.top.map((x, i) => `<span class="tt" style="--c:${C3_COLORS[i]}"><b>${i + 1}</b>${esc(x[0])} <em>${x[1]} ครั้ง</em></span>`).join('') || '<span class="mut">ยังไม่มีข้อมูลการรักษา</span>'}</div>
+      <div id="tSvc"></div></div></div>`;
+}
+function mountTrends() {
+  const md = S.trMode || 'm', rv = revTrend(md), d = svcTrend();
+  T3.mount('tRev', Object.assign(rv, { fmt: v => baht(v), pre: '฿', growth: true }));
+  if (d.series.length) T3.mount('tSvc', Object.assign(d, { fmt: v => nfmt(v) + ' ครั้ง', short: v => Math.round(v), growth: true }));
 }
 
 /* ======================= คู่มือ & คุณสมบัติระบบ (แอดมินเท่านั้น) ======================= */
@@ -3238,7 +3385,7 @@ $('#gsearch').addEventListener('keydown', e => {
 (async function init() {
   if (isDemo()) {
     let d = null; try { d = JSON.parse(lsGet('skn_demo') || 'null'); } catch (e) { }
-    if (!d || !d.Customers || lsGet('skn_demo_v') !== '7') { d = {}; Logic.seed(d, true); lsSet('skn_demo_v', '7'); }
+    if (!d || !d.Customers || lsGet('skn_demo_v') !== '8') { d = {}; Logic.seed(d, true); lsSet('skn_demo_v', '8'); }
     if (!d.Users) d.Users = [
       { username: 'admin', hash: await sha('skn1234'), name: 'ผู้ดูแลระบบ', position: 'ผู้จัดการคลินิก', phone: '', role: 'admin', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
       { username: 'nok', hash: await sha('123456'), name: 'นกน้อย ใจงาม', position: 'พนักงานขาย', phone: '0822222222', role: 'staff', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
