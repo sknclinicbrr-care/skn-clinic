@@ -878,6 +878,14 @@ body.cur-idle,body.cur-idle *{cursor:none!important}
 .tr-filter+.trend-grid{margin-top:14px}
 @media (max-width:760px){.tr-seg{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.tr-seg button{min-width:0;padding:7px 4px;font-size:13px}}
 
+/* ===== Morph เปลี่ยนหน้า ===== */
+.pt-fog{position:fixed;top:0;bottom:0;pointer-events:none;z-index:29;opacity:0;
+  background:radial-gradient(40% 35% at 25% 30%,rgba(240,228,212,.95),transparent 70%),radial-gradient(45% 40% at 70% 55%,rgba(214,200,240,.85),transparent 72%),radial-gradient(35% 30% at 50% 85%,rgba(169,146,96,.35),transparent 70%);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.nav-ind{will-change:top,height,transform}
+
+.nav-ind.morphing{background:linear-gradient(160deg,#f3e2bd 0%,#e3c98f 45%,#cdb8f2 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 0 #d9c39a,0 18px 30px -12px rgba(169,146,96,.7)!important;transition:background .3s,box-shadow .3s}
+
 </style>
 </head>
 <body>
@@ -1512,7 +1520,7 @@ function render(anim) {
   if (anim) { const v = $('#view'); v.classList.remove('pg-in'); void v.offsetWidth; v.classList.add('pg-in'); }
   $('#side').classList.remove('open');
 }
-window.addEventListener('hashchange', () => { render(true); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { PT.out(); render(true); window.scrollTo(0, 0); PT.in(); });
 const go = h => { if (location.hash === h) render(); else location.hash = h; };
 
 /* ======================= VIEWS ======================= */
@@ -3088,6 +3096,63 @@ const GIRL_SVG = `<svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
   ['mousedown', 'keydown', 'wheel', 'scroll'].forEach(ev => document.addEventListener(ev, () => { hide(); clearTimeout(t); t = setTimeout(show, 1800); }, { passive: true }));
   document.addEventListener('mouseleave', () => { clearTimeout(t); hide(); });
 })();
+
+/* ======================= เปลี่ยนหน้าแบบ Morph: แถบเมนูยืดไหล + หมอกจาง + การ์ดค่อยชัด ======================= */
+const PT = {
+  ok: () => !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches),
+  lastTop: null,
+  /* ภาพหน้าเดิมจางเป็นหมอก */
+  out() {
+    if (!this.ok()) return;
+    this.morphNav();
+    const v = $('#view'); if (!v || !v.children.length || $('#app').classList.contains('hidden')) return;
+    $$('.pt-ghost').forEach(g => g.remove());
+    const r = v.getBoundingClientRect(), g = v.cloneNode(true);
+    g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    g.className = 'view pt-ghost'; Object.assign(g.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', margin: 0, pointerEvents: 'none', zIndex: 30 });
+    document.body.appendChild(g);
+    g.animate([{ opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' }, { opacity: 0, filter: 'blur(14px)', transform: 'scale(.985) translateY(-6px)' }], { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = () => g.remove();
+  },
+  /* หน้าใหม่: หมอกสีแบรนด์ลอยผ่าน + หัวข้อเผยจากซ้าย + การ์ดเบลอแล้วค่อยชัดทีละใบ */
+  in() {
+    if (!this.ok()) return;
+    const v = $('#view'); if (!v) return;
+    let fog = $('#ptFog'); if (!fog) { fog = document.createElement('div'); fog.id = 'ptFog'; fog.className = 'pt-fog'; document.body.appendChild(fog); }
+    const r = v.getBoundingClientRect(); Object.assign(fog.style, { left: r.left + 'px', width: r.width + 'px' });
+    fog.getAnimations().forEach(a => a.cancel());
+    fog.animate([{ opacity: 0, transform: 'translateX(-4%) scale(1.05)' }, { opacity: .95, offset: .35 }, { opacity: 0, transform: 'translateX(3%) scale(1)' }], { duration: 1100, easing: 'ease-out' });
+    const h = v.querySelector('.ph h1, .ph h2, h1, h2');
+    if (h) h.animate([{ clipPath: 'inset(0 100% 0 0)', opacity: .2, transform: 'translateX(-10px)' }, { clipPath: 'inset(0 0% 0 0)', opacity: 1, transform: 'none' }], { duration: 650, delay: 120, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+    setTimeout(() => { const on = $('#nav a.on .ti'); if (on) on.animate([{ transform: 'scale(.6) rotate(-20deg)' }, { transform: 'scale(1.18) rotate(6deg)', offset: .6 }, { transform: 'none' }], { duration: 640, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }, 420);
+    const items = [...v.querySelectorAll('.kpi, .card, .fu, .ba, .g-w, table.t tr')].filter(e => { const b = e.getBoundingClientRect(); return b.top < innerHeight + 40; }).slice(0, 40);
+    items.forEach((e, i) => e.animate([{ opacity: 0, filter: 'blur(8px)', transform: 'translateY(16px) scale(.985)' }, { opacity: 1, filter: 'blur(0px)', transform: 'none' }], { duration: 620, delay: 160 + i * 38, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  },
+  /* แถบเมนู: ยืดเป็นก้อนแล้วไหลไปเมนูใหม่ (ใช้ transform ให้ลื่นแม้หน้ากำลังโหลด) */
+  morphNav() {
+    const ind = $('#navInd'), nav = $('#nav'); if (!ind || !nav || !this.ok()) return;
+    const pg = (location.hash.replace(/^#\/?/, '') || 'dashboard').split('/')[0], key = (typeof ALIAS !== 'undefined' && ALIAS[pg]) || pg;
+    const a = nav.querySelector(`a[href="#/${key}"]`); if (!a) return;
+    const old = parseFloat(ind.style.top), to = nav.offsetTop + a.offsetTop, h = a.offsetHeight || 52;
+    if (isNaN(old) || Math.abs(old - to) < 2) return;
+    ind.style.transition = 'none'; ind.style.top = to + 'px'; ind.style.height = h + 'px'; ind.style.opacity = 1; this.lastTop = to;
+    const d = old - to, span = Math.abs(d) + h;
+    ind.getAnimations().forEach(x => x.cancel());
+    ind.style.transformOrigin = '50% 0';
+    ind.animate([
+      { transform: `translateY(${d}px) scale(1,1)` },
+      { transform: `translateY(${d - (d > 0 ? 14 : 0)}px) scale(1.04,${(h + 14) / h})`, offset: .22 },
+      { transform: `translateY(${Math.min(d, 0) - 4}px) scale(.93,${(span + 8) / h})`, offset: .55 },
+      { transform: `translateY(-3px) scale(1.03,${(h + 6) / h})`, offset: .82 },
+      { transform: 'translateY(0) scale(1,1)' }
+    ], { duration: 760, easing: 'cubic-bezier(.65,0,.35,1)' }).onfinish = () => { ind.style.transition = ''; };
+    ind.classList.add('morphing'); clearTimeout(this._mt); this._mt = setTimeout(() => ind.classList.remove('morphing'), 620);
+  },
+  nav() {
+    const ind = $('#navInd'); if (!ind) return;
+    const top = parseFloat(ind.style.top); if (!isNaN(top)) this.lastTop = top;
+  }
+};
+(function () { const ap = applyPills; applyPills = function () { ap.apply(this, arguments); PT.nav(); }; })();
 
 /* ======================= DEMO AUTH (โหมดเดโม: ผู้ใช้เก็บในเบราว์เซอร์) ======================= */
 async function sha(t) {
