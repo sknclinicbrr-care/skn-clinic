@@ -720,6 +720,103 @@ body.side-mini .nav-ind{left:12px;right:12px}
 .brand .bn,.brand .bs{display:none!important}
 .brand{padding-bottom:18px}
 
+/* ===== แดชบอร์ดเชิงลึก ===== */
+.dtabs{margin:0 0 16px}
+.dtabs button{display:inline-flex;align-items:center}
+.c3-stage{animation:c3sw .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes c3sw{from{opacity:0;transform:scale(.96) translateY(8px);filter:blur(4px)}}
+.kpis4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ring3{display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap}
+.ring3 svg{width:170px;height:170px;flex:0 0 170px;filter:drop-shadow(0 10px 14px rgba(90,70,140,.2))}
+.ring-arc{animation:ringgo 1.4s cubic-bezier(.2,.8,.2,1) .2s forwards}
+@keyframes ringgo{to{stroke-dashoffset:var(--to)}}
+.ring-p{font-size:30px;font-weight:700;fill:#3f355a;font-family:'Prompt',sans-serif}.ring-l{font-size:12px;fill:#8a7f9e;font-family:'Prompt',sans-serif}
+.ring-t b{font-size:16px;display:block}.ring-t div{font-size:15px}
+.rings{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 16px}
+.rings .ring3{flex-direction:column;gap:4px;text-align:center}.rings .ring3 svg{width:130px;height:130px;flex-basis:130px}
+.ring-set{justify-self:center;margin-top:-4px}
+.mini4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.m4{--k:#7c6cf2;cursor:pointer;border-radius:16px;padding:14px;background:linear-gradient(150deg,color-mix(in srgb,var(--k) 14%,#fff),#fff);border:1px solid color-mix(in srgb,var(--k) 25%,#fff);box-shadow:inset 0 1px 0 #fff,0 3px 0 color-mix(in srgb,var(--k) 22%,#fff),0 10px 16px -10px var(--k);transition:transform .2s}
+.m4:hover{transform:translateY(-3px)}
+.m4 b{display:block;font-size:30px;color:color-mix(in srgb,var(--k) 60%,#2c2245);line-height:1.1}.m4 span{font-size:13px;color:var(--ink2)}
+.fu-list{display:flex;flex-direction:column;gap:8px}
+.fu{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#fffefb,#faf5ee);border:1px solid #efe5d6;box-shadow:inset 0 1px 0 #fff,0 3px 0 #efe6d8;animation:cardin .45s both}
+.fu .who{flex:1;min-width:0}.fu .av{width:40px;height:40px;flex-basis:40px;font-size:14px}
+.big-num{text-align:center;font-size:40px;font-weight:700;color:#3f355a;margin:4px 0}
+.hm{display:grid;grid-template-columns:52px repeat(12,minmax(0,1fr));gap:5px;align-items:center}
+.hm-h{font-size:11px;color:var(--muted);text-align:center}.hm-d{font-size:13px;font-weight:500}
+.hm-c{aspect-ratio:1.6;border-radius:9px;display:grid;place-items:center;font-size:11.5px;font-weight:600;color:#fff;cursor:default;
+  background:color-mix(in srgb,#7c6cf2 calc(var(--a) * 100%),#f1ecf8);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 color-mix(in srgb,#5a4be0 calc(var(--a) * 60%),#e4dcef);animation:hmin .5s cubic-bezier(.3,1.5,.5,1) both;transition:transform .15s}
+.hm-c:hover{transform:scale(1.15);z-index:2}
+.hm-c span{text-shadow:0 1px 1px rgba(0,0,0,.25)}
+@keyframes hmin{from{transform:scale(0);opacity:0}}
+.ba-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.ba{cursor:pointer;border-radius:16px;overflow:hidden;background:#fff;border:1px solid #eee5f5;box-shadow:0 4px 0 #ece4f5,0 14px 22px -12px rgba(90,70,140,.4);animation:cardin .5s both}
+.ba-pair{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#eee}
+.ba-img{position:relative;aspect-ratio:1;background:#f4eff9;display:grid;place-items:center;overflow:hidden}
+.ba-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ba-img span{position:absolute;left:8px;bottom:8px;background:rgba(44,34,69,.72);color:#fff;font-size:11.5px;border-radius:99px;padding:2px 9px}
+.ba-t{padding:10px 12px;display:flex;flex-direction:column}
+/* ===== ฟุตเตอร์แบรนด์ 3D ===== */
+.app-footer{padding:0 28px 30px;max-width:1500px;width:100%}
+.ft3d{position:relative;overflow:hidden;border-radius:26px;padding:28px 30px 18px;color:#f6efe2;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:22px;
+  background:radial-gradient(520px 240px at 90% -10%,rgba(255,226,170,.35),transparent 60%),radial-gradient(400px 260px at 0% 120%,rgba(192,108,240,.35),transparent 60%),linear-gradient(120deg,#3a2c52 0%,#5a4378 45%,#8a7445 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 5px 0 #2a1f3d,0 30px 50px -22px rgba(40,25,70,.7)}
+.ft-glow{position:absolute;inset:auto -20% -60% -20%;height:120%;background:radial-gradient(closest-side,rgba(255,215,140,.18),transparent);pointer-events:none}
+.ft-mk{position:absolute;right:-40px;bottom:-60px;width:260px;color:#fff;opacity:.08;animation:spin 80s linear infinite}
+.ft-brand{display:flex;gap:14px;align-items:flex-start;position:relative}
+.ft-brand img{width:78px;height:78px;border-radius:20px;object-fit:contain;background:#fdfaf3;box-shadow:0 0 0 3px rgba(255,255,255,.25),0 12px 20px -8px rgba(0,0,0,.5);transform:translateZ(20px)}
+.ft-brand b{font-family:'Cormorant Garamond',serif;font-size:28px;letter-spacing:2px;color:#f3dca4;display:block;line-height:1.1}
+.ft-brand span{font-size:11px;letter-spacing:3px;opacity:.8}.ft-brand p{margin:8px 0 0;font-size:14px;opacity:.9}
+.ft-col{position:relative;font-size:14px}.ft-col h4{margin:0 0 6px;font-size:14px;color:#f3dca4;display:flex;align-items:center;gap:6px}.ft-col h4 svg{width:16px}
+.ft-col p{margin:0;line-height:1.6;opacity:.92}.ft-col a{color:#fff}
+.ft-muted{opacity:.6;font-size:13px}.ft-muted a{color:#f3dca4;cursor:pointer;text-decoration:underline}
+.ft-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 14px;border-radius:12px;text-decoration:none;color:#3a2c52!important;font-weight:600;font-size:13px;background:linear-gradient(180deg,#fff6df,#e6cf98);box-shadow:inset 0 1px 0 #fff,0 3px 0 #a88a4f,0 10px 16px -8px rgba(0,0,0,.5);transition:transform .15s}
+.ft-btn svg{width:15px}.ft-btn:hover{transform:translateY(-2px)}
+.ft-social{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.soc{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;padding:8px 14px 8px 8px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);transition:transform .2s}
+.soc:hover{transform:translateX(4px)}
+.soc b{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 0 rgba(0,0,0,.25)}
+.soc.line b{background:linear-gradient(145deg,#3fd46b,#06a447)}.soc.fb b{background:linear-gradient(145deg,#5a9bff,#1d63e0);font-size:18px}
+.ft-bot{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.15);padding-top:12px;font-size:12px;opacity:.75;text-align:center;position:relative}
+@media (max-width:1100px){.ft3d{grid-template-columns:1fr 1fr}.kpis4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.ft3d{grid-template-columns:1fr;padding:22px}.app-footer{padding:0 14px 110px}.hm{grid-template-columns:38px repeat(12,minmax(0,1fr));gap:3px}.hm-c{font-size:0;border-radius:5px}.hm-h{font-size:9px;writing-mode:vertical-rl}.mini4 .m4 b{font-size:24px}}
+
+/* ===== คู่มือระบบ ===== */
+.g-hero{position:relative;overflow:hidden;display:flex;gap:20px;align-items:center;padding:26px 28px;background:radial-gradient(420px 200px at 100% 0,rgba(127,208,255,.35),transparent 60%),linear-gradient(135deg,#fffdf8,#f1eafb);margin-bottom:20px}
+.g-hero h2{margin:8px 0 6px;font-size:24px}.g-hero p{margin:0 0 14px;color:var(--ink2);max-width:720px}
+.g-hero-t{flex:1;min-width:0}
+.g-book{width:120px;flex:0 0 120px;color:#3a8ee6;filter:drop-shadow(0 12px 14px rgba(58,142,230,.35));animation:flt 4s ease-in-out infinite}
+.g-book svg{width:100%;height:auto;stroke-width:1.2}
+@keyframes flt{50%{transform:translateY(-8px) rotate(-3deg)}}
+.g-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e6dcef;border-radius:14px;padding:4px 12px;max-width:560px;box-shadow:inset 0 2px 4px rgba(90,70,140,.08)}
+.g-search svg{width:18px;color:var(--muted)}.g-search input{border:0;box-shadow:none;background:transparent;padding:8px 0;flex:1}
+.g-h{margin:22px 0 12px;font-size:18px;display:flex;align-items:center;gap:10px}
+.g-why{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.g-w{animation:cardin .5s both;padding:18px}.g-w b{display:block;margin:10px 0 4px;font-size:16px}.g-w p{margin:0;color:var(--ink2);font-size:14px}
+.g-ic{--k:#7c6cf2;width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--k) 70%,#fff),var(--k));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 color-mix(in srgb,var(--k) 70%,#000),0 10px 14px -8px var(--k)}
+.g-ic svg{width:22px}
+.g-list,.g-faq{display:flex;flex-direction:column;gap:12px}
+.g-sec{padding:0;overflow:hidden;animation:cardin .45s both;border-left:5px solid var(--k)}
+.g-sec summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:14px;align-items:center;padding:16px 18px}
+.g-sec summary::-webkit-details-marker{display:none}
+.g-sec summary .g-ic{grid-row:1/3}.g-sec summary b{font-size:16.5px}.g-sec summary .mut{grid-column:2}
+.g-arr{grid-row:1/3;grid-column:3;font-style:normal;font-size:22px;color:var(--muted);transition:transform .3s}
+.g-sec[open] .g-arr{transform:rotate(180deg)}
+.g-sec summary:hover{background:color-mix(in srgb,var(--k) 6%,#fff)}
+.g-body{padding:4px 22px 20px 74px;animation:gopen .35s ease}
+@keyframes gopen{from{opacity:0;transform:translateY(-6px)}}
+.g-body h4{margin:14px 0 6px;font-size:15px;color:color-mix(in srgb,var(--k) 55%,#2c2245)}
+.g-body ul{margin:0;padding-left:20px}.g-body li{margin:5px 0;line-height:1.65}
+.g-steps{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:10px}
+.g-steps li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:linear-gradient(180deg,#fffefb,#faf5ee);border:1px solid #efe5d6;box-shadow:0 3px 0 #efe6d8}
+.g-steps li div{flex:1}.g-steps p{margin:2px 0 0;color:var(--ink2);font-size:14px}
+.g-steps .n{width:32px;height:32px;flex:0 0 32px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(145deg,#ffd46b,#e0a91c);box-shadow:0 3px 0 #b98a12}
+.g-tip{margin-top:12px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--k) 10%,#fff);border:1px dashed color-mix(in srgb,var(--k) 45%,#fff);font-size:14px}
+.g-tb td:not(:first-child),.g-tb th:not(:first-child){text-align:center}
+.g-q{padding:14px 18px}.g-q summary{cursor:pointer;font-weight:600}.g-q p{margin:8px 0 0;color:var(--ink2)}
+@media (max-width:760px){.g-book{display:none}.g-body{padding:4px 14px 16px}.g-steps li{flex-wrap:wrap}.g-hero{padding:20px}}
+
 </style>
 </head>
 <body>
@@ -740,6 +837,7 @@ body.side-mini .nav-ind{left:12px;right:12px}
       <div class="user" id="topUser"></div>
     </header>
     <main class="view" id="view"></main>
+    <footer id="appFooter" class="app-footer"></footer>
   </div>
 </div>
 <div id="dl"></div>
@@ -1244,10 +1342,11 @@ const ALIAS = { customer: 'customers' };
 function renderShell() {
   const pg = ALIAS[S.page] || S.page;
   const pend = pendingUsers().length;
-  $('#nav').innerHTML = NAV.filter(n => isAdmin() || n[0] !== 'reports').map(n => typeof n === 'string' ? `<div class="sec">${n}</div>` : `<a href="#/${n[0]}" class="${pg === n[0] ? 'on' : ''}" title="${n[1]}" style="--c1:${n[3]};--c2:${n[4]};--c3:${n[5]}"><span class="ti">${I[n[2]]}</span><span>${n[1]}</span>${n[0] === 'settings' && pend ? `<b class="cnt">${pend}</b>` : ''}</a>`).join('');
+  $('#nav').innerHTML = NAV.filter(n => isAdmin() || !['reports', 'guide'].includes(n[0])).map(n => typeof n === 'string' ? `<div class="sec">${n}</div>` : `<a href="#/${n[0]}" class="${pg === n[0] ? 'on' : ''}" title="${n[1]}" style="--c1:${n[3]};--c2:${n[4]};--c3:${n[5]}"><span class="ti">${I[n[2]]}</span><span>${n[1]}</span>${n[0] === 'settings' && pend ? `<b class="cnt">${pend}</b>` : ''}</a>`).join('');
   $('#topDate').innerHTML = `<span class="live ${isDemo() ? 'demo' : ''}"><i></i>${isDemo() ? 'เดโม' : 'Live'}</span> ` + I.cal.replace('<svg', '<svg width="18"') + dayTH(today());
   $('#topUser').innerHTML = `${I.user.replace('<svg', '<svg width="18"')}<b style="font-weight:500">${esc(S.user ? S.user.name : '')}</b><span class="chip">${isAdmin() ? 'ผู้ดูแลระบบ' : 'เจ้าหน้าที่'}</span><button class="x" title="ออกจากระบบ" onclick="logout()" style="width:22px">${I.out}</button>`;
   $('#demoBar').classList.toggle('hidden', !isDemo());
+  renderFooter();
   $('#sideUser').innerHTML = S.user ? `<div class="av">${esc(initials(S.user.name))}</div><div><b style="font-weight:500">${esc(S.user.name)}</b><small>${isAdmin() ? 'ผู้ดูแลระบบ' : esc(S.user.position || 'เจ้าหน้าที่')}</small></div>` : '';
   const logo = $('#brandLogo'); const lu = logoSrc();
   if (logo.dataset.src !== lu) { logo.dataset.src = lu; logo.onerror = () => { logo.onerror = null; logo.src = LOGO_FALLBACK; }; logo.src = lu; }
@@ -1289,7 +1388,7 @@ function barChart(labels, vals, hiLast) {
 const invAlive = () => S.db.Invoices.filter(i => i.status !== 'ยกเลิก');
 function revenueOn(d) { return salesPool().filter(i => i.datetime.slice(0, 10) === d).reduce((s, i) => s + N(i.total), 0); }
 
-V.dashboard = () => {
+V.dashOverview = () => {
   const t = today(), db = S.db, ym = t.slice(0, 7);
   const inv = salesPool(), invT = inv.filter(i => i.datetime.slice(0, 10) === t), invM = inv.filter(i => i.datetime.slice(0, 7) === ym), RV = isAdmin() ? 'รายรับ' : 'ยอดขายของฉัน';
   const pm = Logic.addDays(ym + '-01', -1).slice(0, 7), invPM = inv.filter(i => i.datetime.slice(0, 7) === pm);
@@ -1334,7 +1433,7 @@ V.dashboard = () => {
     <div class="card dcard" style="--k:#3aa0ff"><h3>ผลงานแพทย์ / ผู้ทำ (30 วัน)</h3><div id="cStaff"></div></div>
     <div class="card dcard" style="--k:#c06cf0"><h3>ช่องทางรู้จักคลินิก</h3><div id="cSrc"></div></div></div>`;
 };
-AF.dashboard = () => {
+AF.dashOverview = () => {
   const t = today(), db = S.db, inv = salesPool(), rng = S.dRange || '7';
   let labels = [], vals = [], keys = [];
   if (rng === '12m') { for (let i = 11; i >= 0; i--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); const k = Logic.iso(d).slice(0, 7); keys.push(k); labels.push(TM[d.getMonth()] + ' ' + String(d.getFullYear() + 543).slice(2)); vals.push(inv.filter(x => x.datetime.slice(0, 7) === k).reduce((s, x) => s + N(x.total), 0)); } }
@@ -1592,6 +1691,11 @@ V.settings = () => {
   let body = '';
   if (tab === 'clinic') {
     body = `<div class="card" style="max-width:860px"><h3>ข้อมูลคลินิก</h3><div class="fg" id="clinicF">${F('ชื่อคลินิก', 'clinicName', setting('clinicName', 'SKN clinic'), 'text', 'required')}${F('เบอร์โทร', 'phone', setting('phone'))}${F('ที่อยู่', 'address', setting('address'), 'text', 'full')}${F('เลขประจำตัวผู้เสียภาษี', 'taxId', setting('taxId'))}${F('ลิงก์โลโก้ (ไฟล์ logo.jpg ใน GitHub หรือ URL รูป)', 'logoUrl', setting('logoUrl', 'logo.jpg'))}
+    <div class="full" style="margin-top:6px"><h3>ฟุตเตอร์ & ข้อมูลติดต่อ</h3></div>
+    ${F('LINE ID (เช่น @sknclinic)', 'lineId', setting('lineId'))}${F('Facebook (ชื่อเพจหรือลิงก์)', 'facebook', setting('facebook'))}
+    ${F('เวลาทำการ (ข้อความ)', 'openHours', setting('openHours', 'เปิดทุกวัน 10:00 – 20:00 น.'))}${F('ลิงก์ Google Maps (ถ้าเว้นว่าง ระบบค้นจากที่อยู่)', 'mapUrl', setting('mapUrl'), 'url')}
+    ${F('เวลาเปิด (คำนวณอัตราการใช้ห้อง)', 'openStart', setting('openStart', '10:00'), 'time')}${F('เวลาปิด', 'openEnd', setting('openEnd', '20:00'), 'time')}
+    ${F('ค่าคอมพนักงานขาย (% ของยอดขาย)', 'salesCommPct', setting('salesCommPct', '3'), 'number')}${F('เป้ายอดขายคลินิกต่อเดือน (บาท)', 'targetClinic', setting('targetClinic', '300000'), 'number')}
     ${F('อายุบริการครั้งเดียว (วัน)', 'oneTimeDays', setting('oneTimeDays', '90'), 'number')}${F('แจ้งเตือนล็อตใกล้หมดอายุล่วงหน้า (วัน)', 'nearExpiryDays', setting('nearExpiryDays', '60'), 'number')}
     <div class="full" style="margin-top:6px"><h3>หน้าเข้าระบบ (แก้ข้อความ/รูปได้ทั้งหมด)</h3><p class="mut sm" style="margin:-6px 0 0">เว้นว่างช่องไหน ระบบจะใช้ข้อความเดิม · ใส่ | เพื่อขึ้นบรรทัดใหม่ในหัวเรื่อง</p></div>
     ${F('หัวเรื่องบนรูป', 'loginTagline', setting('loginTagline', 'งามอย่างมั่นใจ | ดูแลด้วยหัวใจ'), 'text', 'full')}
@@ -1602,7 +1706,7 @@ V.settings = () => {
     <div class="full"><button type="button" class="btn" onclick="X.previewLogin()">👁️ ดูตัวอย่างหน้าเข้าระบบ</button></div></div>
     <button class="btn pri" style="margin-top:16px" onclick="X.saveClinic(this)" ${isAdmin() ? '' : 'disabled'}>บันทึก</button>${isAdmin() ? '' : '<span class="mut sm"> เฉพาะผู้ดูแลระบบ</span>'}</div>`;
   } else if (tab === 'svc') {
-    body = cfgTable('Services', [['code', 'รหัส'], ['name', 'ชื่อบริการ / หัตถการ'], ['category', 'หมวดหมู่'], ['price', 'ราคา', 'num'], ['duration', 'เวลา (นาที)', 'num']]);
+    body = cfgTable('Services', [['code', 'รหัส'], ['name', 'ชื่อบริการ / หัตถการ'], ['category', 'หมวดหมู่'], ['price', 'ราคา', 'num'], ['duration', 'เวลา (นาที)', 'num'], ['commission', 'ค่ามือ', 'num'], ['repeatDays', 'รอบทำซ้ำ (วัน)', 'num']]);
   } else if (tab === 'staff') {
     body = cfgTable('Staff', [['name', 'ชื่อ'], ['role', 'ตำแหน่ง'], ['phone', 'เบอร์โทร']]);
   } else if (tab === 'room') {
@@ -1647,7 +1751,7 @@ function cfgTable(t, cols) {
   ${rows.map(r => `<tr>${cols.map(c => `<td class="${c[2] || ''}">${c[0] === 'price' ? money(r[c[0]]) : esc(r[c[0]])}</td>`).join('')}<td style="white-space:nowrap">${isAdmin() ? `<button class="btn sm" onclick="X.cfgForm('${t}','${r.id}')">${I.edit}</button> <button class="btn sm danger" onclick="X.cfgDel('${t}','${r.id}')">ปิดใช้</button>` : ''}</td></tr>`).join('')}</table></div>` : empty('ยังไม่มีข้อมูล')}</div>`;
 }
 const CFG = {
-  Services: r => F('รหัส', 'code', r.code) + F('ชื่อบริการ / หัตถการ', 'name', r.name, 'text', 'required') + F('หมวดหมู่', 'category', r.category, 'select:' + optList(['ทรีตเมนต์หน้า', 'เลเซอร์', 'ยกกระชับ', 'โบท็อกซ์', 'ฟิลเลอร์', 'ร้อยไหม', 'ผิวกาย', 'อื่นๆ'], r.category)) + F('ราคา (บาท)', 'price', r.price, 'number') + F('เวลาโดยประมาณ (นาที)', 'duration', r.duration, 'number'),
+  Services: r => F('รหัส', 'code', r.code) + F('ชื่อบริการ / หัตถการ', 'name', r.name, 'text', 'required') + F('หมวดหมู่', 'category', r.category, 'select:' + optList(['ทรีตเมนต์หน้า', 'เลเซอร์', 'ยกกระชับ', 'โบท็อกซ์', 'ฟิลเลอร์', 'ร้อยไหม', 'ผิวกาย', 'อื่นๆ'], r.category)) + F('ราคา (บาท)', 'price', r.price, 'number') + F('เวลาโดยประมาณ (นาที)', 'duration', r.duration, 'number') + F('ค่ามือแพทย์/ผู้ทำ ต่อครั้ง (บาท)', 'commission', r.commission, 'number') + F('รอบทำซ้ำ (วัน) — ใช้เตือนโทรตาม', 'repeatDays', r.repeatDays, 'number'),
   Staff: r => F('ชื่อ - นามสกุล', 'name', r.name, 'text', 'required') + F('ตำแหน่ง', 'role', r.role, 'select:' + optList(['แพทย์', 'พยาบาล', 'ผู้ช่วย', 'พนักงานขาย', 'อื่นๆ'], r.role)) + F('เบอร์โทร', 'phone', r.phone),
   Rooms: r => F('ชื่อห้อง', 'name', r.name, 'text', 'required full'),
   Holidays: r => F('วันที่', 'date', r.date, 'date') + F('ชื่อวันหยุด', 'name', r.name, 'text', 'required')
@@ -1738,7 +1842,7 @@ const X = {
       ${F('รายละเอียดการรักษา / พารามิเตอร์', 'detail', '', 'textarea', 'full placeholder="เช่น ค่าพลังงาน, จำนวนช็อต, ยูนิต, เทคนิคที่ใช้"')}
       ${F('ผลการรักษา / คำแนะนำหลังทำ', 'result', '', 'textarea', 'full')}
       <div class="full"><label class="f">ยา / ผลิตภัณฑ์ที่ใช้ (ตัดสต็อกอัตโนมัติ)</label><div class="subrows" id="prows"></div><button type="button" class="btn sm" onclick="X.addPRow()">${I.plus} เพิ่มยา/ผลิตภัณฑ์</button></div>
-      ${F('ลิงก์รูปก่อนทำ (Google Drive)', 'photoBefore', '', 'url')}${F('ลิงก์รูปหลังทำ', 'photoAfter', '', 'url')}
+      <div><label class="f">รูปก่อนทำ</label>${coverBox('phB', 'photoBefore', '', 'อัปโหลดรูปก่อนทำ')}</div><div><label class="f">รูปหลังทำ</label>${coverBox('phA', 'photoAfter', '', 'อัปโหลดรูปหลังทำ')}</div>
       ${F('นัดครั้งถัดไป (ถ้ามี)', 'nextDate', '', 'date')}${F('เวลานัดครั้งถัดไป', 'nextTime', '10:00', 'timesel')}</div>`, {
       wide: true, ok: 'บันทึกการรักษา', noFocus: !!c,
       after: () => { X.trSrc(o.ccId, ap ? ap.serviceId : ''); },
@@ -2071,13 +2175,14 @@ const C3 = {
     else if (o.type === 'pie' || o.type === 'donut') svg = this.pie(elId, o, tot, o.type === 'donut');
     else if (o.type === 'radar' && o.labels.length >= 3) svg = this.radar(elId, o, tot);
     else svg = this.vbar(elId, o, tot);
-    const legend = `<div class="c3-leg">${o.labels.map((l, i) => `<button class="${o.lock === i ? 'on' : ''}" onmouseenter="C3.hi('${elId}',${i})" onmouseleave="C3.hi('${elId}',null)" onclick="C3.lockIt('${elId}',${i})"><i style="background:linear-gradient(135deg,${c3shade(o.colors[i], .25)},${c3shade(o.colors[i], -.2)})"></i>${esc(l)} <b>${tot ? (N(o.values[i]) / tot * 100).toFixed(1) : 0}%</b></button>`).join('')}</div>`;
+    const legend = `<div class="c3-leg">${o.labels.map((l, i) => `<button class="${o.lock === i ? 'on' : ''}" onmouseenter="C3.hi('${elId}',${i})" onmouseleave="C3.hi('${elId}',null)" onclick="C3.lockIt('${elId}',${i})"><i style="background:linear-gradient(135deg,${c3shade(o.colors[i], .25)},${c3shade(o.colors[i], -.2)})"></i>${esc(l)} <b>${o.rate ? this.fmt(o, o.values[i]) : (tot ? (N(o.values[i]) / tot * 100).toFixed(1) : 0) + '%'}</b></button>`).join('')}</div>`;
     o.el.innerHTML = bar + `<div class="c3-stage">${svg}<div class="c3-tip"></div></div>` + legend;
     if (o.lock != null) this.hi(elId, o.lock, true);
   },
   w(o) { return Math.round(Math.max(330, Math.min(720, (o.el.clientWidth || 640)))); },
   fmt(o, v) { return o.fmt ? o.fmt(v) : nfmt(v) + (o.unit ? ' ' + o.unit : ''); },
-  pct(v, tot) { return (N(v) / tot * 100).toFixed(N(v) / tot >= .1 ? 0 : 1) + '%'; },
+  pv(o, v, tot) { return o.rate ? this.fmt(o, v) : this.pct(v, tot) + ' · ' + this.fmt(o, v); },
+  pct(v, tot, o) { if (o && o.rate) return this.fmt(o, v); return (N(v) / tot * 100).toFixed(N(v) / tot >= .1 ? 0 : 1) + '%'; },
   ev(elId, i) { return `data-i="${i}" onmouseenter="C3.hi('${elId}',${i})" onmouseleave="C3.hi('${elId}',null)" onmousemove="C3.tip(event,'${elId}',${i})" onclick="C3.lockIt('${elId}',${i})"`; },
   defs(o) {
     return `<defs>${o.colors.map((c, i) => `<linearGradient id="g${i}_${o.key}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c3shade(c, .28)}"/><stop offset="1" stop-color="${c3shade(c, -.12)}"/></linearGradient>
@@ -2093,13 +2198,13 @@ const C3 = {
     g += `<path d="M${L} ${H - B} L${L + dx} ${H - B + dy} L${W - R + dx} ${H - B + dy} L${W - R} ${H - B} Z" fill="#efe7f6" opacity=".7"/>`;
     o.values.forEach((v0, i) => {
       const v = N(v0), h = Math.max(2, (H - T - B) * v / max), x = L + step * i + (step - bw) / 2, y = H - B - h, c = o.colors[i];
-      const lbl = h > 30 && bw > 26 ? `<text x="${x + bw / 2}" y="${y + h / 2 + 4}" text-anchor="middle" class="c3-in" filter="url(#sh_${o.key})">${this.pct(v, tot)}</text>` : '';
+      const lbl = h > 30 && bw > 26 ? `<text x="${x + bw / 2}" y="${y + h / 2 + 4}" text-anchor="middle" class="c3-in" filter="url(#sh_${o.key})">${this.pct(v, tot, o)}</text>` : '';
       g += `<g class="c3-p c3-grow" style="animation-delay:${i * 70}ms" ${this.ev(elId, i)}>
         <path d="M${x + bw} ${y} L${x + bw + dx} ${y + dy} L${x + bw + dx} ${H - B + dy} L${x + bw} ${H - B} Z" fill="${c3shade(c, -.32)}"/>
         <path d="M${x} ${y} L${x + dx} ${y + dy} L${x + bw + dx} ${y + dy} L${x + bw} ${y} Z" fill="${c3shade(c, .42)}"/>
         <rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="url(#g${i}_${o.key})"/>
         <rect x="${x + 4}" y="${y + 3}" width="${Math.max(2, bw * .12)}" height="${Math.max(0, h - 6)}" fill="#fff" opacity=".22" rx="2"/>
-        ${lbl}${showV && v ? `<text x="${x + bw / 2 + dx / 2}" y="${y + dy - 6}" text-anchor="middle" class="c3-val">${h > 30 && bw > 26 ? this.fmt(o, v) : this.pct(v, tot) + ' · ' + this.fmt(o, v)}</text>` : ''}
+        ${lbl}${showV && v ? `<text x="${x + bw / 2 + dx / 2}" y="${y + dy - 6}" text-anchor="middle" class="c3-val">${h > 30 && bw > 26 ? this.fmt(o, v) : this.pv(o, v, tot)}</text>` : ''}
         ${i % lbEvery === 0 ? `<text x="${x + bw / 2}" y="${H - B + 18}" text-anchor="middle" class="c3-ax c3-lb">${esc(String(o.labels[i]).slice(0, 14))}</text>` : ''}</g>`;
     });
     return `<svg class="c3-svg" viewBox="0 0 ${W} ${H}">${this.defs(o)}${g}</svg>`;
@@ -2115,8 +2220,8 @@ const C3 = {
         <path d="M${x} ${y} L${x + dx} ${y + dy} L${x + w + dx} ${y + dy} L${x + w} ${y} Z" fill="${c3shade(c, .42)}"/>
         <path d="M${x + w} ${y} L${x + w + dx} ${y + dy} L${x + w + dx} ${y + bh + dy} L${x + w} ${y + bh} Z" fill="${c3shade(c, -.32)}"/>
         <rect x="${x}" y="${y}" width="${w}" height="${bh}" fill="url(#h${i}_${o.key})"/>
-        ${w > 44 ? `<text x="${x + w / 2}" y="${y + bh / 2 + 4}" text-anchor="middle" class="c3-in" filter="url(#sh_${o.key})">${this.pct(v, tot)}</text>` : ''}
-        ${v ? `<text x="${x + w + dx + 8}" y="${y + bh / 2 + 2}" class="c3-val">${w > 44 ? '' : this.pct(v, tot) + ' · '}${this.fmt(o, v)}</text>` : ''}</g>`;
+        ${w > 44 ? `<text x="${x + w / 2}" y="${y + bh / 2 + 4}" text-anchor="middle" class="c3-in" filter="url(#sh_${o.key})">${this.pct(v, tot, o)}</text>` : ''}
+        ${v ? `<text x="${x + w + dx + 8}" y="${y + bh / 2 + 2}" class="c3-val">${w > 44 ? this.fmt(o, v) : this.pv(o, v, tot)}</text>` : ''}</g>`;
     });
     return `<svg class="c3-svg" viewBox="0 0 ${W} ${H}">${this.defs(o)}${g}</svg>`;
   },
@@ -2141,7 +2246,7 @@ const C3 = {
       else top = `M${cx} ${cy} L${f(P(s.a0))} A${rx} ${ry} 0 ${big} 1 ${f(P(s.a1))} Z`;
       const ox = Math.cos(mid) * 16, oy = Math.sin(mid) * 10, share = s.v / tot;
       g += `<g class="c3-p c3-slice" style="--ox:${ox.toFixed(1)}px;--oy:${oy.toFixed(1)}px;animation-delay:${n * 90}ms" ${this.ev(elId, s.i)}>${side}<path d="${top}" fill="url(#g${s.i}_${o.key})" fill-rule="evenodd" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/></g>`;
-      const txt = `${this.pct(s.v, tot)}`, sub = this.fmt(o, s.v);
+      const txt = `${this.pct(s.v, tot, o)}`, sub = this.fmt(o, s.v);
       if (share >= .06) { const k = donut ? (1 + ir) / 2 : .62, p = P(mid, k); labels += `<g class="c3-lbl" data-i="${s.i}"><text x="${p[0]}" y="${p[1] + 2}" text-anchor="middle" class="c3-in big" filter="url(#sh_${o.key})">${txt}</text><text x="${p[0]}" y="${p[1] + 17}" text-anchor="middle" class="c3-in sm" filter="url(#sh_${o.key})">${esc(sub)}</text></g>`; }
       else { const p1 = P(mid, 1, Math.sin(mid) > 0 ? th : 0), p2 = P(mid, 1.22, Math.sin(mid) > 0 ? th : 0), right = Math.cos(mid) >= 0; const side = right ? 'R' : 'L'; used[side] = used[side] || []; while (used[side].some(y => Math.abs(y - p2[1]) < 15)) p2[1] += (p2[1] < cy ? -15 : 15); used[side].push(p2[1]); const p3 = [p2[0] + (right ? 26 : -26), p2[1]];
         labels += `<g class="c3-lbl" data-i="${s.i}"><path d="M${f(p1)} L${f(p2)} L${f(p3)}" stroke="${c}" stroke-width="1.6" fill="none"/><circle cx="${p1[0]}" cy="${p1[1]}" r="3" fill="${c}"/><text x="${p3[0] + (right ? 4 : -4)}" y="${p3[1] + 4}" text-anchor="${right ? 'start' : 'end'}" class="c3-val">${txt} · ${esc(sub)}</text></g>`; }
@@ -2158,7 +2263,7 @@ const C3 = {
     const pts = o.values.map((v, i) => P(i, Math.max(.04, N(v) / max)));
     g += `<polygon class="c3-grow-r" points="${pts.map(p => (p[0] + 8) + ',' + (p[1] + 10)).join(' ')}" fill="#3a2b4f" opacity=".18"/>
       <polygon class="c3-grow-r" points="${pts.map(p => p.join(',')).join(' ')}" fill="url(#rg_${o.key})" stroke="#7c6cf2" stroke-width="2.5" stroke-linejoin="round"/>`;
-    pts.forEach((p, i) => g += `<g class="c3-p c3-dot" ${this.ev(elId, i)}><circle cx="${p[0]}" cy="${p[1]}" r="9" fill="url(#g${i}_${o.key})" stroke="#fff" stroke-width="2.5"/>${N(o.values[i]) / max >= .15 ? `<text x="${p[0]}" y="${p[1] - 14}" text-anchor="middle" class="c3-val">${this.pct(o.values[i], tot)} · ${esc(this.fmt(o, o.values[i]))}</text>` : ''}</g>`);
+    pts.forEach((p, i) => g += `<g class="c3-p c3-dot" ${this.ev(elId, i)}><circle cx="${p[0]}" cy="${p[1]}" r="9" fill="url(#g${i}_${o.key})" stroke="#fff" stroke-width="2.5"/>${N(o.values[i]) / max >= .15 ? `<text x="${p[0]}" y="${p[1] - 14}" text-anchor="middle" class="c3-val">${esc(this.pv(o, o.values[i], tot))}</text>` : ''}</g>`);
     const rg = `<radialGradient id="rg_${o.key}"><stop offset="0" stop-color="#c06cf0" stop-opacity=".55"/><stop offset="1" stop-color="#7c6cf2" stop-opacity=".35"/></radialGradient>`;
     return `<svg class="c3-svg" viewBox="0 0 ${W} ${H}">${this.defs(o).replace('</defs>', rg + '</defs>')}${g}</svg>`;
   },
@@ -2168,13 +2273,13 @@ const C3 = {
     svg.classList.toggle('has-hi', i != null);
     svg.querySelectorAll('.c3-p,.c3-lbl').forEach(e => e.classList.toggle('hi', i != null && +e.dataset.i === i));
     const tot = o.values.reduce((a, b) => a + N(b), 0), ct = document.getElementById('ctr_' + elId), cl = document.getElementById('ctl_' + elId);
-    if (ct) { ct.textContent = i != null ? this.fmt(o, o.values[i]) : this.fmt(o, tot); cl.textContent = i != null ? o.labels[i] + ' · ' + this.pct(o.values[i], tot) : 'รวมทั้งหมด'; }
+    if (ct) { ct.textContent = i != null ? this.fmt(o, o.values[i]) : this.fmt(o, tot); cl.textContent = i != null ? o.labels[i] + ' · ' + this.pct(o.values[i], tot, o) : 'รวมทั้งหมด'; }
     if (i == null) { const t = o.el.querySelector('.c3-tip'); if (t) t.style.opacity = 0; }
   },
   lockIt(elId, i) { const o = this.store[elId]; o.lock = o.lock === i ? null : i; o.el.querySelectorAll('.c3-leg button').forEach((b, k) => b.classList.toggle('on', k === o.lock)); this.hi(elId, o.lock, true); if (o.onPick && o.lock != null) o.onPick(i); },
   tip(e, elId, i) {
     const o = this.store[elId], t = o.el.querySelector('.c3-tip'), st = o.el.querySelector('.c3-stage').getBoundingClientRect(), tot = o.values.reduce((a, b) => a + N(b), 0);
-    t.innerHTML = `<b>${esc(o.labels[i])}</b><br>${esc(this.fmt(o, o.values[i]))} · ${this.pct(o.values[i], tot)}`; t.style.opacity = 1;
+    t.innerHTML = `<b>${esc(o.labels[i])}</b><br>${esc(this.pv(o, o.values[i], tot))}`; t.style.opacity = 1;
     t.style.left = Math.min(st.width - 150, e.clientX - st.left + 14) + 'px'; t.style.top = (e.clientY - st.top - 10) + 'px';
   }
 };
@@ -2319,6 +2424,324 @@ X.ssPrint = () => {
     <tr><td colspan="4" class="r"><b>รวม</b></td><td class="r"><b>${money(d.total)}</b></td></tr></table>
     <table><tr><th>วันที่</th><th>บิล</th><th>พนักงาน</th><th>รายการ</th><th class="r">จำนวน</th><th class="r">ยอดเงิน</th></tr>${d.rows.map(r => `<tr><td>${dTH(r.inv.datetime)}</td><td>${esc(r.inv.no)}</td><td>${esc(sellerName(r.k))}</td><td>${esc(r.it.name)}</td><td class="r">${nfmt(r.it.qty)}</td><td class="r">${money(r.it.amount)}</td></tr>`).join('')}</table>
     <p class="sm mut">พิมพ์เมื่อ ${dTH(today())} โดย ${esc(S.user.name)}</p></div>`);
+};
+
+/* ======================= แดชบอร์ดเชิงลึก (แท็บ) ======================= */
+I.phoneCall = I.phone;
+I.heart = sv('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>');
+I.crown = sv('<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8Z"/>');
+I.grid = sv('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>');
+I.photo = sv('<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/>');
+I.pin = sv('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>');
+I.clock2 = I.clock;
+const DTABS = [['ov', 'ภาพรวม', 'home'], ['cus', 'ลูกค้า', 'heart'], ['ops', 'การดำเนินงาน', 'grid'], ['fin', 'การเงิน', 'coins'], ['gal', 'Before / After', 'photo']];
+const BADGE = (v, unit, pre) => `<span data-cu="${Math.round(N(v))}" data-pre="${pre || ''}">0</span>${unit ? `<small>${unit}</small>` : ''}`;
+const daysBetween = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
+/* ---------- คำนวณ ---------- */
+function ccUnitValue(cc) { // มูลค่าที่จ่ายต่อ 1 ครั้ง
+  const it = S.db.InvoiceItems.find(x => x.invoiceId === cc.invoiceId && (x.refId === cc.courseId || (!cc.courseId && ccItems(cc).some(i => i.serviceId === x.refId))));
+  const paid = it ? N(it.amount) / Math.max(1, N(it.qty)) : 0, tot = ccTotal(cc) || 1;
+  return paid / tot;
+}
+function liability() {
+  const act = S.db.CustomerCourses.filter(c => ccStatus(c) === 'ใช้งาน');
+  const by = {}; let total = 0, sessions = 0;
+  act.forEach(c => { const v = ccUnitValue(c) * ccRemain(c); total += v; sessions += ccRemain(c); by[c.name] = (by[c.name] || 0) + v; });
+  return { total, sessions, count: act.length, by: Object.entries(by).sort((a, b) => b[1] - a[1]) };
+}
+function lastVisitMap() { const m = {}; S.db.Treatments.forEach(t => { if (!m[t.customerId] || m[t.customerId] < t.date) m[t.customerId] = t.date; }); S.db.Invoices.forEach(i => { const d = i.datetime.slice(0, 10); if (i.status !== 'ยกเลิก' && (!m[i.customerId] || m[i.customerId] < d)) m[i.customerId] = d; }); return m; }
+function futureAp(cid) { return S.db.Appointments.find(a => a.customerId === cid && a.date >= today() && a.status === 'นัดแล้ว'); }
+function followUps() {
+  const t = today(), lv = lastVisitMap(), out = { lost: [], exp: [], due: [], bday: [] };
+  S.db.Customers.forEach(c => { const d = lv[c.id]; if (d && daysBetween(d, t) >= 60 && !futureAp(c.id)) out.lost.push({ c, d, n: daysBetween(d, t) }); });
+  S.db.CustomerCourses.filter(cc => ccStatus(cc) === 'ใช้งาน' && cc.expireDate <= Logic.addDays(t, 45)).forEach(cc => out.exp.push({ c: byId('Customers', cc.customerId), cc, n: daysBetween(t, cc.expireDate) }));
+  const last = {}; S.db.Treatments.forEach(tr => { const k = tr.customerId + '|' + tr.serviceId; if (!last[k] || last[k].date < tr.date) last[k] = tr; });
+  Object.values(last).forEach(tr => { const sv = byId('Services', tr.serviceId), cyc = N(sv && sv.repeatDays); if (!cyc) return; const due = Logic.addDays(tr.date, cyc); if (due <= Logic.addDays(t, 14) && !futureAp(tr.customerId)) out.due.push({ c: byId('Customers', tr.customerId), sv, d: tr.date, due, n: daysBetween(t, due) }); });
+  const mm = t.slice(5, 7); S.db.Customers.filter(c => c.birthdate && c.birthdate.slice(5, 7) === mm).forEach(c => out.bday.push({ c, d: c.birthdate, n: +c.birthdate.slice(8, 10) }));
+  out.lost.sort((a, b) => b.n - a.n); out.exp.sort((a, b) => a.n - b.n); out.due.sort((a, b) => a.n - b.n); out.bday.sort((a, b) => a.n - b.n);
+  ['lost', 'exp', 'due', 'bday'].forEach(k => out[k] = out[k].filter(x => x.c));
+  return out;
+}
+function custStats() {
+  const inv = invAlive(), ym = today().slice(0, 7), first = {}, spend = {}, cnt = {};
+  inv.slice().sort((a, b) => a.datetime < b.datetime ? -1 : 1).forEach(i => { if (!first[i.customerId]) first[i.customerId] = i.datetime.slice(0, 7); spend[i.customerId] = (spend[i.customerId] || 0) + N(i.total); cnt[i.customerId] = (cnt[i.customerId] || 0) + 1; });
+  const buyers = Object.keys(cnt), repeat = buyers.filter(k => cnt[k] >= 2).length;
+  const invM = inv.filter(i => i.datetime.slice(0, 7) === ym); let nw = 0, old = 0;
+  invM.forEach(i => { if (first[i.customerId] === ym) nw += N(i.total); else old += N(i.total); });
+  const vip = buyers.map(k => ({ c: byId('Customers', k), total: spend[k], n: cnt[k] })).filter(x => x.c).sort((a, b) => b.total - a.total).slice(0, 10);
+  const src = {}; inv.forEach(i => { const c = byId('Customers', i.customerId); const k = (c && c.source) || 'ไม่ระบุ'; src[k] = (src[k] || 0) + N(i.total); });
+  return { repeatRate: buyers.length ? repeat / buyers.length * 100 : 0, avg: buyers.length ? inv.reduce((s, i) => s + N(i.total), 0) / buyers.length : 0, nw, old, vip, buyers: buyers.length, src: Object.entries(src).sort((a, b) => b[1] - a[1]),
+    newCount: Object.values(first).filter(m => m === ym).length };
+}
+function noShow() {
+  const past = S.db.Appointments.filter(a => a.date < today() && a.status !== 'ยกเลิก');
+  const ns = past.filter(a => a.status === 'ไม่มา').length;
+  const grp = f => { const m = {}; past.forEach(a => { const k = f(a); m[k] = m[k] || [0, 0]; m[k][1]++; if (a.status === 'ไม่มา') m[k][0]++; }); return Object.entries(m).map(([k, v]) => [k, v[1] ? v[0] / v[1] * 100 : 0, v[0], v[1]]).sort((a, b) => b[1] - a[1]); };
+  return { rate: past.length ? ns / past.length * 100 : 0, n: ns, total: past.length, bySrc: grp(a => ((byId('Customers', a.customerId) || {}).source) || 'ไม่ระบุ'), bySvc: grp(a => nm('Services', a.serviceId)) };
+}
+function utilization() {
+  const t = today(), ym = t.slice(0, 7), open = Logic.toMin(setting('openEnd', '20:00')) - Logic.toMin(setting('openStart', '10:00'));
+  const days = +t.slice(8, 10), avail = Math.max(1, open * days);
+  const used = { room: {}, staff: {} };
+  S.db.Appointments.filter(a => a.date.slice(0, 7) === ym && a.date <= t && !['ยกเลิก', 'ไม่มา'].includes(a.status)).forEach(a => { const d = N(a.duration) || 30; if (a.roomId) used.room[a.roomId] = (used.room[a.roomId] || 0) + d; if (a.staffId) used.staff[a.staffId] = (used.staff[a.staffId] || 0) + d; });
+  S.db.Treatments.filter(x => x.date.slice(0, 7) === ym && !x.appointmentId).forEach(x => { const d = N((byId('Services', x.serviceId) || {}).duration) || 60; if (x.roomId) used.room[x.roomId] = (used.room[x.roomId] || 0) + d; if (x.staffId) used.staff[x.staffId] = (used.staff[x.staffId] || 0) + d; });
+  return { rooms: actives('Rooms').map(r => [r.name, Math.min(100, (used.room[r.id] || 0) / avail * 100)]), staff: actives('Staff').map(s => [s.name, Math.min(100, (used.staff[s.id] || 0) / avail * 100)]) };
+}
+function heat() {
+  const from = Logic.addDays(today(), -90), H = []; for (let h = 9; h <= 20; h++) H.push(h);
+  const g = [...Array(7)].map(() => H.map(() => 0));
+  const add = (d, tm) => { const h = +String(tm).slice(0, 2), i = H.indexOf(h); if (i >= 0) g[pd(d).getDay()][i]++; };
+  S.db.Appointments.filter(a => a.date >= from && a.status !== 'ยกเลิก').forEach(a => add(a.date, a.time));
+  S.db.Treatments.filter(x => x.date >= from && !x.appointmentId).forEach(x => add(x.date, x.time));
+  return { H, g, max: Math.max(1, ...g.flat()) };
+}
+function unitCostOf(pid) { const ls = lotsOf(pid).filter(l => N(l.unitCost) || N(l.cost)); if (!ls.length) return 0; return ls.reduce((s, l) => s + (N(l.unitCost) || (N(l.qty) ? N(l.cost) / N(l.qty) : 0)), 0) / ls.length; }
+function profit(ym) {
+  const trs = S.db.Treatments.filter(x => x.date.slice(0, 7) === ym), by = {};
+  trs.forEach(x => {
+    const sv = byId('Services', x.serviceId) || {}, k = x.serviceName || sv.name || '-';
+    const cc = x.customerCourseId && byId('CustomerCourses', x.customerCourseId);
+    const rev = cc ? ccUnitValue(cc) : N(sv.price);
+    const cost = Logic.pj(x.products, []).reduce((s, p) => s + N(p.qty) * unitCostOf(p.productId), 0);
+    const fee = N(sv.commission);
+    const g = by[k] = by[k] || { k, n: 0, rev: 0, cost: 0, fee: 0 }; g.n++; g.rev += rev; g.cost += cost; g.fee += fee;
+  });
+  return Object.values(by).map(g => Object.assign(g, { prof: g.rev - g.cost - g.fee })).sort((a, b) => b.prof - a.prof);
+}
+function commissions(ym) {
+  const pct = N(setting('salesCommPct', '3')), d = ssData(ym, 'all', '', '');
+  const doc = {}; S.db.Treatments.filter(x => x.date.slice(0, 7) === ym).forEach(x => { const k = x.staffId || '-'; const f = N((byId('Services', x.serviceId) || {}).commission); doc[k] = doc[k] || { n: 0, fee: 0 }; doc[k].n++; doc[k].fee += f; });
+  return { pct, sales: d.rank.map(g => ({ name: g.name, k: g.k, total: g.total, comm: g.total * pct / 100 })), doctors: Object.entries(doc).map(([k, v]) => ({ name: nm('Staff', k), n: v.n, fee: v.fee })).sort((a, b) => b.fee - a.fee) };
+}
+const targetOf = k => N(setting(k ? 'target_' + k : 'targetClinic', k ? '' : '300000'));
+/* ---------- วงแหวนเป้าหมาย 3D ---------- */
+function ring(val, target, label, c1, c2, id) {
+  const p = target ? Math.min(1, val / target) : 0, R = 64, C = 2 * Math.PI * R;
+  return `<div class="ring3"><svg viewBox="0 0 170 170"><defs><linearGradient id="rg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><filter id="rs${id}"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="${c2}" flood-opacity=".45"/></filter></defs>
+    <circle cx="85" cy="89" r="${R}" fill="none" stroke="#e7e0f1" stroke-width="18"/><circle cx="85" cy="85" r="${R}" fill="none" stroke="#f3eff9" stroke-width="18"/>
+    <circle class="ring-arc" cx="85" cy="85" r="${R}" fill="none" stroke="url(#rg${id})" stroke-width="18" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="--to:${C * (1 - p)}" transform="rotate(-90 85 85)" filter="url(#rs${id})"/>
+    <text x="85" y="84" text-anchor="middle" class="ring-p">${Math.round(p * 100)}%</text><text x="85" y="106" text-anchor="middle" class="ring-l">ของเป้า</text></svg>
+    <div class="ring-t"><b>${esc(label)}</b><div>฿<span data-cu="${Math.round(val)}">0</span> / ${target ? baht(target) : '<span class="mut">ยังไม่ตั้งเป้า</span>'}</div>${target ? `<div class="mut sm">${val >= target ? '🎉 ถึงเป้าแล้ว!' : 'ขาดอีก ' + baht(target - val)}</div>` : ''}</div></div>`;
+}
+/* ---------- แท็บ ---------- */
+function dashTabs() {
+  const tab = S.dtab || 'ov', tabs = DTABS.filter(t => isAdmin() || t[0] !== 'fin');
+  return `<div class="tabs dtabs">${tabs.map(([k, l, ic]) => `<button class="${tab === k ? 'on' : ''}" onclick="S.dtab='${k}';render(true)">${I[ic].replace('<svg', '<svg width="16" style="vertical-align:-3px;margin-right:4px"')}${l}</button>`).join('')}</div>`;
+}
+function fuRow(x, kind) {
+  const c = x.c, tel = c.phone ? `<a class="btn sm" href="tel:${esc(c.phone)}" title="${esc(c.phone)}">${I.phone}</a>` : '';
+  const info = kind === 'lost' ? `มาครั้งล่าสุด ${dTH(x.d)} · หายไป <b>${x.n}</b> วัน` : kind === 'exp' ? `${esc(x.cc.name)} · เหลือ ${ccRemain(x.cc)} ครั้ง · ${x.n < 0 ? '<b class="red">หมดอายุแล้ว</b>' : 'หมดอายุในอีก <b>' + x.n + '</b> วัน'}` : kind === 'due' ? `${esc(x.sv.name)} ครั้งล่าสุด ${dTH(x.d)} · ${x.n <= 0 ? '<b class="red">ถึงรอบแล้ว</b>' : 'ถึงรอบในอีก ' + x.n + ' วัน'}` : `วันเกิด ${dTH(x.d)}${x.n === +today().slice(8, 10) ? ' 🎂 <b>วันนี้!</b>' : ''}`;
+  return `<div class="fu"><div class="av">${esc(initials(c.name))}</div><div class="who"><a class="lnk" href="#/customer/${c.id}">${esc(c.name)}</a><div class="mut sm">${info}${c.phone ? ' · ' + esc(c.phone) : ''}</div></div>${tel}<button class="btn sm pri" onclick="X.apForm(null,'${c.id}')">${I.cal} นัด</button></div>`;
+}
+V.dashboard = () => {
+  const tab = S.dtab || 'ov';
+  if (tab === 'fin' && !isAdmin()) S.dtab = 'ov';
+  const head = dashTabs();
+  if ((S.dtab || 'ov') === 'ov') return V.dashOverview().replace('<div class="alerts"', head + '<div class="alerts"') + insOverviewExtra();
+  return V.dashOverview().split('<div class="alerts"')[0] + head + ({ cus: insCus, ops: insOps, fin: insFin, gal: insGal })[S.dtab]();
+};
+AF.dashboard = () => { const t = S.dtab || 'ov'; if (t === 'ov') { AF.dashOverview(); } else (AF['ins_' + t] || (() => { }))(); };
+function insOverviewExtra() {
+  const ym = today().slice(0, 7), me = isAdmin() ? '' : S.user.username;
+  const val = me ? ssData(ym, 'all', me, '').total : invAlive().filter(i => i.datetime.slice(0, 7) === ym).reduce((s, i) => s + N(i.total), 0);
+  const f = followUps(), L = isAdmin() ? liability() : null, cs = custStats(), ns = noShow();
+  return `<div class="dgrid"><div class="card dcard" style="--k:#c06cf0"><h3>${me ? 'เป้ายอดขายของฉัน' : 'เป้ายอดขายคลินิก'} · ${ymTH(ym)} ${isAdmin() ? `<button class="btn sm" style="margin-left:auto" onclick="X.setTarget('')">ตั้งเป้า</button>` : ''}</h3>${ring(val, targetOf(me), me ? S.user.name : setting('clinicName', 'SKN clinic'), '#c06cf0', '#7c6cf2', 'ov')}</div>
+    <div class="card dcard" style="--k:#20c3a6"><h3>ต้องโทรติดตามวันนี้ <a class="btn sm" style="margin-left:auto" onclick="S.dtab='cus';render(true)">ดูทั้งหมด</a></h3>
+      <div class="mini4">${[['lost', 'หายไป >60 วัน', '#f2557a'], ['exp', 'คอร์สใกล้หมดอายุ', '#f7b733'], ['due', 'ถึงรอบทำซ้ำ', '#7c6cf2'], ['bday', 'วันเกิดเดือนนี้', '#20c3a6']].map(([k, l, c]) => `<div class="m4" style="--k:${c}" onclick="S.dtab='cus';S.fuTab='${k}';render(true)"><b>${BADGE(f[k].length)}</b><span>${l}</span></div>`).join('')}</div></div></div>
+  <div class="kpis kpis4">${isAdmin() ? `<div class="card tilt kpi" style="--k:#f7b733" onclick="S.dtab='fin';render(true)"><div class="ic">${I.layers}</div><div class="l">มูลค่าคอร์สคงค้าง</div><div class="v">${BADGE(L.total, '', '฿')}</div><div class="mut sm">${L.sessions} ครั้ง · ${L.count} คอร์ส</div></div>` : ''}
+    <div class="card tilt kpi" style="--k:#20c3a6" onclick="S.dtab='cus';render(true)"><div class="ic">${I.heart}</div><div class="l">ลูกค้ากลับมาซื้อซ้ำ</div><div class="v">${BADGE(cs.repeatRate, '%')}</div><div class="mut sm">จากลูกค้าที่ซื้อ ${cs.buyers} ราย</div></div>
+    <div class="card tilt kpi" style="--k:#3aa0ff" onclick="S.dtab='cus';render(true)"><div class="ic">${I.coins}</div><div class="l">ยอดเฉลี่ยต่อลูกค้า</div><div class="v">${BADGE(cs.avg, '', '฿')}</div><div class="mut sm">ลูกค้าใหม่เดือนนี้ ${cs.newCount} ราย</div></div>
+    <div class="card tilt kpi" style="--k:#f2557a" onclick="S.dtab='ops';render(true)"><div class="ic">${I.clock}</div><div class="l">อัตราไม่มาตามนัด</div><div class="v">${BADGE(ns.rate, '%')}</div><div class="mut sm">${ns.n} จาก ${ns.total} นัด</div></div></div>`;
+}
+AF.ins_cus = () => {
+  const cs = custStats();
+  C3.mount('cNew', { key: 'newold', labels: ['ลูกค้าใหม่', 'ลูกค้าเก่า (ซื้อซ้ำ)'], values: [cs.nw, cs.old], fmt: v => baht(v), def: 'donut', colors: ['#20c3a6', '#7c6cf2'] });
+  C3.mount('cSrcRev', { key: 'srcrev', labels: cs.src.map(x => x[0]), values: cs.src.map(x => x[1]), fmt: v => baht(v), def: 'hbar' });
+};
+function insCus() {
+  const f = followUps(), cs = custStats(), ft = S.fuTab || 'lost';
+  const T = [['lost', 'หายไป >60 วัน', '#f2557a'], ['exp', 'คอร์สใกล้หมดอายุ', '#f7b733'], ['due', 'ถึงรอบทำซ้ำ', '#7c6cf2'], ['bday', 'วันเกิดเดือนนี้ 🎂', '#20c3a6']];
+  return `<div class="card dcard" style="--k:#20c3a6;margin-bottom:18px"><h3>รายชื่อลูกค้าที่ควรโทรติดตาม</h3>
+    <div class="seg" style="margin:0 0 12px">${T.map(([k, l]) => `<button class="${ft === k ? 'on' : ''}" onclick="S.fuTab='${k}';render()">${l} (${f[k].length})</button>`).join('')}</div>
+    <div class="fu-list">${f[ft].length ? f[ft].slice(0, 30).map(x => fuRow(x, ft)).join('') : empty('ไม่มีรายชื่อในกลุ่มนี้ 👍', I.heart)}</div></div>
+  <div class="grid g2" style="margin-bottom:18px"><div class="card dcard" style="--k:#20c3a6"><h3>ยอดเดือนนี้: ลูกค้าใหม่ vs ลูกค้าเก่า</h3><div id="cNew"></div>
+      <div class="row" style="justify-content:center;gap:24px;margin-top:6px"><div style="text-align:center"><div class="mut sm">อัตรากลับมาซื้อซ้ำ</div><b style="font-size:24px">${BADGE(cs.repeatRate, '%')}</b></div><div style="text-align:center"><div class="mut sm">ยอดเฉลี่ย/ลูกค้า</div><b style="font-size:24px">${BADGE(cs.avg, '', '฿')}</b></div></div></div>
+    <div class="card dcard" style="--k:#3aa0ff"><h3>ช่องทางที่ลูกค้ารู้จัก → ยอดขายจริง</h3><div id="cSrcRev"></div></div></div>
+  <div class="card dcard" style="--k:#f7b733"><h3>${I.crown.replace('<svg', '<svg width="20"')} ลูกค้า VIP 10 อันดับ (ยอดสะสม)</h3>
+    ${cs.vip.length ? `<div class="tw"><table class="t"><tr><th>อันดับ</th><th>ลูกค้า</th><th>เบอร์โทร</th><th class="num">จำนวนบิล</th><th style="width:30%"></th><th class="num">ยอดสะสม</th></tr>
+    ${cs.vip.map((v, i) => `<tr><td><span class="rk r${Math.min(i + 1, 4)}">${i + 1}</span></td><td><a class="lnk" href="#/customer/${v.c.id}">${esc(v.c.name)}</a></td><td>${esc(v.c.phone || '-')}</td><td class="num">${v.n}</td><td><div class="ss-bar"><i style="width:${v.total / cs.vip[0].total * 100}%;--c:${C3_COLORS[i % C3_COLORS.length]}"></i></div></td><td class="num"><b>${money(v.total)}</b></td></tr>`).join('')}</table></div>` : empty('ยังไม่มีข้อมูล')}</div>`;
+}
+AF.ins_ops = () => {
+  const u = utilization(), ns = noShow(), pf = v => N(v).toFixed(1) + '%';
+  C3.mount('cRoom', { key: 'room', rate: true, labels: u.rooms.map(x => x[0]), values: u.rooms.map(x => x[1]), fmt: pf, def: 'hbar', colors: ['#20c3a6', '#3aa0ff', '#7c6cf2', '#f7b733'] });
+  C3.mount('cDoc', { key: 'doc', rate: true, labels: u.staff.map(x => x[0]), values: u.staff.map(x => x[1]), fmt: pf, def: 'hbar', colors: ['#f2557a', '#ff8a4c', '#c06cf0', '#3aa0ff'] });
+  C3.mount('cNsSrc', { key: 'nssrc', rate: true, labels: ns.bySrc.map(x => x[0]), values: ns.bySrc.map(x => +x[1].toFixed(1)), fmt: pf, def: 'bar' });
+  C3.mount('cNsSvc', { key: 'nssvc', rate: true, labels: ns.bySvc.map(x => x[0]), values: ns.bySvc.map(x => +x[1].toFixed(1)), fmt: pf, def: 'bar', colors: ['#f2557a', '#f7b733', '#7c6cf2', '#20c3a6', '#3aa0ff', '#c06cf0'] });
+};
+function insOps() {
+  const h = heat(), ns = noShow();
+  const cell = (v, d, hr) => `<div class="hm-c" style="--a:${(v / h.max).toFixed(3)};animation-delay:${(d * 12 + hr) * 14}ms" title="${TD[d]} ${hr + 9}:00 น. · ${v} ราย"><span>${v || ''}</span></div>`;
+  return `<div class="card dcard" style="--k:#7c6cf2;margin-bottom:18px"><h3>ช่วงเวลาที่ลูกค้าหนาแน่น (90 วันล่าสุด) <span class="chip">ยิ่งเข้ม ยิ่งแน่น</span></h3>
+    <div class="hm"><div></div>${h.H.map(x => `<div class="hm-h">${x}:00</div>`).join('')}${h.g.map((row, d) => `<div class="hm-d ${d === 0 || d === 6 ? 'red' : ''}">${TDS[d]}</div>${row.map((v, i) => cell(v, d, i)).join('')}`).join('')}</div>
+    <p class="mut sm" style="margin:10px 0 0">💡 ช่วงสีอ่อนคือช่วงว่าง ใช้จัดโปรโมชันหรือจัดเวรพนักงานได้</p></div>
+  <div class="grid g2" style="margin-bottom:18px"><div class="card dcard" style="--k:#20c3a6"><h3>อัตราการใช้ห้อง เดือนนี้</h3><div id="cRoom"></div></div><div class="card dcard" style="--k:#f2557a"><h3>อัตราการใช้แพทย์/ผู้ทำ เดือนนี้</h3><div id="cDoc"></div></div></div>
+  <div class="grid g2"><div class="card dcard" style="--k:#f7b733"><h3>ไม่มาตามนัด แยกตามช่องทาง <span class="chip">รวม ${ns.rate.toFixed(1)}%</span></h3><div id="cNsSrc"></div></div><div class="card dcard" style="--k:#c06cf0"><h3>ไม่มาตามนัด แยกตามบริการ</h3><div id="cNsSvc"></div></div></div>`;
+}
+AF.ins_fin = () => {
+  const L = liability(), ym = S.finYM || today().slice(0, 7), pr = profit(ym);
+  C3.mount('cLiab', { key: 'liab', labels: L.by.map(x => x[0]).slice(0, 8), values: L.by.map(x => Math.round(x[1])).slice(0, 8), fmt: v => baht(v), def: 'donut' });
+  C3.mount('cProf', { key: 'prof', labels: pr.map(x => x.k), values: pr.map(x => Math.max(0, Math.round(x.prof))), fmt: v => baht(v), def: 'bar' });
+};
+function insFin() {
+  const L = liability(), ym = S.finYM || today().slice(0, 7), pr = profit(ym), cm = commissions(ym);
+  const months = [...Array(12)].map((_, i) => ymShift(today().slice(0, 7), -i));
+  const users = (S.db.Users || []).filter(u => u.status === 'อนุมัติ');
+  return `<div class="card ss-filter"><div class="row" style="gap:10px"><label class="f" style="margin:0">เดือน</label><select style="width:auto" onchange="S.finYM=this.value;render()">${months.map(m => `<option value="${m}"${m === ym ? ' selected' : ''}>${ymTH(m)}</option>`).join('')}</select><span class="mut sm">มูลค่าคอร์สคงค้างคิดจากยอด ณ ปัจจุบัน</span></div></div>
+  <div class="grid g2" style="margin-bottom:18px"><div class="card dcard" style="--k:#f7b733"><h3>มูลค่าคอร์สคงค้าง (เงินที่รับมาแล้ว ยังไม่ได้ให้บริการ)</h3>
+      <div class="big-num">฿<span data-cu="${Math.round(L.total)}">0</span></div><div class="mut sm" style="text-align:center">${L.sessions} ครั้ง จาก ${L.count} คอร์สที่ยังใช้งาน</div><div id="cLiab"></div></div>
+    <div class="card dcard" style="--k:#c06cf0"><h3>เป้ายอดขายรายพนักงาน · ${ymTH(ym)} <button class="btn sm" style="margin-left:auto" onclick="X.setTarget('')">เป้าคลินิก</button></h3>
+      <div class="rings">${ring(ssData(ym, 'all', '', '').total, targetOf(''), 'ทั้งคลินิก', '#f7b733', '#e0a91c', 'c0')}
+      ${users.map((u, i) => ring(ssData(ym, 'all', u.username, '').total, targetOf(u.username), u.name, C3_COLORS[i % 12], c3shade(C3_COLORS[i % 12], -.25), 'u' + i) + `<button class="btn sm ring-set" onclick="X.setTarget('${esc(u.username)}')">ตั้งเป้า ${esc(u.name)}</button>`).join('')}</div></div></div>
+  <div class="card dcard" style="--k:#20c3a6;margin-bottom:18px"><h3>ต้นทุน & กำไรต่อบริการ · ${ymTH(ym)}</h3><div id="cProf"></div>
+    ${pr.length ? `<div class="tw"><table class="t"><tr><th>บริการ</th><th class="num">ครั้ง</th><th class="num">รายได้</th><th class="num">ต้นทุนยา</th><th class="num">ค่ามือ</th><th class="num">กำไร</th><th class="num">กำไร %</th></tr>
+    ${pr.map(g => `<tr><td>${esc(g.k)}</td><td class="num">${g.n}</td><td class="num">${money(g.rev)}</td><td class="num">${money(g.cost)}</td><td class="num">${money(g.fee)}</td><td class="num ${g.prof < 0 ? 'red' : ''}"><b>${money(g.prof)}</b></td><td class="num"><span class="b ${g.rev && g.prof / g.rev > .5 ? 'ok' : g.prof < 0 ? 'bad' : 'warn'}">${g.rev ? (g.prof / g.rev * 100).toFixed(0) : 0}%</span></td></tr>`).join('')}
+    <tfoot><tr><td>รวม</td><td class="num">${pr.reduce((s, g) => s + g.n, 0)}</td><td class="num">${money(pr.reduce((s, g) => s + g.rev, 0))}</td><td class="num">${money(pr.reduce((s, g) => s + g.cost, 0))}</td><td class="num">${money(pr.reduce((s, g) => s + g.fee, 0))}</td><td class="num">${money(pr.reduce((s, g) => s + g.prof, 0))}</td><td></td></tr></tfoot></table></div>` : empty('ยังไม่มีการรักษาในเดือนนี้')}
+    <p class="mut sm">รายได้ต่อครั้ง = ราคาคอร์สที่ลูกค้าจ่าย ÷ จำนวนครั้ง · ต้นทุนยา = จำนวนที่ใช้ × ต้นทุนต่อหน่วยของล็อต · ค่ามือตั้งได้ที่ ตั้งค่า → บริการ / หัตถการ</p></div>
+  <div class="grid g2"><div class="card dcard" style="--k:#3aa0ff"><h3>ค่าคอมพนักงานขาย (${cm.pct}% ของยอดขาย) <button class="btn sm" style="margin-left:auto" onclick="X.setComm()">ปรับ %</button></h3>
+      ${cm.sales.length ? `<table class="t"><tr><th>พนักงาน</th><th class="num">ยอดขาย</th><th class="num">ค่าคอม</th></tr>${cm.sales.map(s => `<tr><td>${esc(s.name)}</td><td class="num">${money(s.total)}</td><td class="num"><b>${money(s.comm)}</b></td></tr>`).join('')}<tfoot><tr><td>รวม</td><td class="num">${money(cm.sales.reduce((a, s) => a + s.total, 0))}</td><td class="num">${money(cm.sales.reduce((a, s) => a + s.comm, 0))}</td></tr></tfoot></table>` : empty('ไม่มียอดขาย')}</div>
+    <div class="card dcard" style="--k:#f2557a"><h3>ค่ามือแพทย์ / ผู้ทำ</h3>
+      ${cm.doctors.length ? `<table class="t"><tr><th>แพทย์/ผู้ทำ</th><th class="num">จำนวนครั้ง</th><th class="num">ค่ามือ</th></tr>${cm.doctors.map(s => `<tr><td>${esc(s.name)}</td><td class="num">${s.n}</td><td class="num"><b>${money(s.fee)}</b></td></tr>`).join('')}<tfoot><tr><td>รวม</td><td class="num">${cm.doctors.reduce((a, s) => a + s.n, 0)}</td><td class="num">${money(cm.doctors.reduce((a, s) => a + s.fee, 0))}</td></tr></tfoot></table>` : empty('ไม่มีการรักษา')}</div></div>`;
+}
+function insGal() {
+  const list = S.db.Treatments.filter(t => t.photoBefore || t.photoAfter).sort((a, b) => b.date < a.date ? -1 : 1).slice(0, 24);
+  const img = (u, l) => u ? `<div class="ba-img"><img src="${esc(u)}" alt="${l}" loading="lazy" onerror="this.parentNode.innerHTML='<a class=lnk target=_blank href=&quot;${esc(u)}&quot;>เปิดรูป${l} ↗</a>'"><span>${l}</span></div>` : `<div class="ba-img empty"><span>${l}</span></div>`;
+  return `<div class="card dcard" style="--k:#c06cf0"><h3>คลังรูป Before / After ล่าสุด <span class="chip">${list.length} เคส</span></h3>
+    <p class="mut sm" style="margin-top:0">🔒 ใช้เผยแพร่ได้เฉพาะเคสที่ลูกค้ายินยอมเป็นลายลักษณ์อักษร · อัปโหลดรูปได้ตอนบันทึกการรักษา</p>
+    ${list.length ? `<div class="ba-grid">${list.map((t, i) => `<div class="ba tilt" style="animation-delay:${i * 60}ms" onclick="X.trView('${t.id}')"><div class="ba-pair">${img(t.photoBefore, 'ก่อน')}${img(t.photoAfter, 'หลัง')}</div><div class="ba-t"><b>${esc(t.serviceName)}</b><span class="mut sm">${dTH(t.date)} · ${esc(nm('Customers', t.customerId))}</span></div></div>`).join('')}</div>` : empty('ยังไม่มีรูป — อัปโหลดได้ในหน้าบันทึกการรักษา', I.photo)}</div>`;
+}
+X.setTarget = async k => {
+  if (!isAdmin()) return;
+  const who = k ? sellerName(k) : 'ทั้งคลินิก', cur = targetOf(k);
+  const v = await askText('ตั้งเป้ายอดขายต่อเดือน', who + (cur ? ' (ปัจจุบัน ' + baht(cur) + ')' : ''), cur || '', { input: 'number', required: true }); if (v == null) return;
+  await act('save', { table: 'Settings', record: { key: k ? 'target_' + k : 'targetClinic', value: N(v) } }, 'ตั้งเป้าแล้ว');
+};
+X.setComm = async () => { const v = await askText('ค่าคอมพนักงานขาย', '% ของยอดขาย', setting('salesCommPct', '3'), { input: 'number', required: true }); if (v == null) return; await act('save', { table: 'Settings', record: { key: 'salesCommPct', value: N(v) } }, 'บันทึกแล้ว'); };
+
+/* ======================= ฟุตเตอร์แบรนด์ 3D ======================= */
+function renderFooter() {
+  const el = $('#appFooter'); if (!el) return;
+  const name = setting('clinicName', 'SKN clinic'), addr = setting('address', ''), ph = setting('phone', ''), line = setting('lineId', ''), fb = setting('facebook', ''), hours = setting('openHours', 'เปิดทุกวัน 10:00 – 20:00 น.');
+  const map = setting('mapUrl', '') || (addr ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(name + ' ' + addr) : '');
+  const fbUrl = fb ? (/^https?:/.test(fb) ? fb : 'https://facebook.com/' + fb) : '', lineUrl = line ? 'https://line.me/R/ti/p/' + encodeURIComponent(line.startsWith('@') ? line : '@' + line) : '';
+  el.innerHTML = `<div class="ft3d tilt"><div class="ft-glow"></div><div class="ft-mk">${CLOVER}</div>
+    <div class="ft-brand"><img src="${esc(logoSrc())}" alt="${esc(name)}" onerror="this.src=LOGO_FALLBACK"><div><b>${esc(name)}</b><span>${esc(setting('loginSub', 'AESTHETIC & WELLNESS'))}</span><p>${esc(setting('loginTagline', 'งามอย่างมั่นใจ ดูแลด้วยหัวใจ')).replace(/\s*\|\s*/g, ' ')}</p></div></div>
+    <div class="ft-col"><h4>${I.pin} ที่ตั้งคลินิก</h4><p>${addr ? esc(addr) : '<span class="ft-muted">ยังไม่ได้ระบุที่อยู่' + (isAdmin() ? ' — <a onclick="S.stab=\'clinic\';go(\'#/settings\')">ตั้งค่า</a>' : '') + '</span>'}</p>${map ? `<a class="ft-btn" href="${esc(map)}" target="_blank" rel="noopener">${I.pin} เปิดแผนที่ / นำทาง</a>` : ''}</div>
+    <div class="ft-col"><h4>${I.clock} เวลาทำการ</h4><p>${esc(hours)}</p><h4 style="margin-top:12px">${I.phone} ติดต่อ</h4><p>${ph ? `<a href="tel:${esc(ph)}">${esc(ph)}</a>` : '<span class="ft-muted">-</span>'}</p></div>
+    <div class="ft-col ft-social">${lineUrl ? `<a class="soc line" href="${esc(lineUrl)}" target="_blank" rel="noopener"><b>LINE</b><span>${esc(line)}</span></a>` : ''}${fbUrl ? `<a class="soc fb" href="${esc(fbUrl)}" target="_blank" rel="noopener"><b>f</b><span>Facebook</span></a>` : ''}${!lineUrl && !fbUrl ? '<span class="ft-muted">เพิ่ม LINE / Facebook ได้ที่ ตั้งค่า → ข้อมูลคลินิก</span>' : ''}</div>
+    <div class="ft-bot">© ${new Date().getFullYear() + 543} ${esc(name)} · ระบบประวัติลูกค้าและบริการความงาม · ข้อมูลผู้รับบริการคุ้มครองตาม PDPA</div></div>`;
+}
+
+/* ======================= คู่มือ & คุณสมบัติระบบ (แอดมินเท่านั้น) ======================= */
+I.book = sv('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/><path d="M9 7h6M9 10.5h4"/>');
+I.star = sv('<path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8Z"/>');
+I.shield = sv('<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>');
+I.lock = sv('<rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>');
+I.search = sv('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>');
+NAV.push(['guide', 'คู่มือ & คุณสมบัติ', 'book', '#7fd0ff', '#3a8ee6', '#225fa8']);
+const GUIDE = [
+  { id: 'start', ic: 'star', c: '#f7b733', t: 'เริ่มต้นใช้งานวันแรก (Checklist)', sum: 'ทำตาม 8 ขั้นนี้ครั้งเดียว ระบบพร้อมใช้ทั้งคลินิก', steps: [
+    ['ใส่ข้อมูลคลินิก', 'ตั้งค่า → ข้อมูลคลินิก: ชื่อคลินิก ที่อยู่ เบอร์โทร เลขผู้เสียภาษี (ขึ้นในใบเสร็จ) LINE Facebook เวลาทำการ ลิงก์ Google Maps → ข้อมูลเหล่านี้จะแสดงที่ฟุตเตอร์ทุกหน้าและในใบเสร็จ', 'settings', 'clinic'],
+    ['เพิ่มแพทย์ / ผู้ทำหัตถการ', 'ตั้งค่า → แพทย์ / ผู้ทำ → ปุ่ม “เพิ่ม” ใส่ชื่อ ตำแหน่ง เบอร์โทร สีประจำตัว (ใช้ในปฏิทินนัด)', 'settings', 'staff'],
+    ['เพิ่มห้องหัตถการ', 'ตั้งค่า → ห้อง → เพิ่มห้อง ระบบจะใช้กันการจองห้องซ้อนเวลา และคำนวณอัตราการใช้ห้อง', 'settings', 'room'],
+    ['สร้างรายการบริการ / หัตถการ', 'ตั้งค่า → บริการ / หัตถการ: ใส่ราคา เวลาโดยประมาณ (นาที) ค่ามือแพทย์ต่อครั้ง และ “รอบทำซ้ำ (วัน)” เช่น Botox 120 วัน ระบบจะเตือนให้โทรตามเมื่อถึงรอบ', 'settings', 'svc'],
+    ['สร้างคอร์ส + อัปโหลดรูปปก', 'เมนูคอร์สความงาม → สร้างคอร์ส: เลือกบริการที่อยู่ในคอร์ส จำนวนครั้ง ราคา อายุคอร์ส (วัน) → กดที่กรอบรูปบนการ์ดเพื่ออัปโหลดรูปปก', 'courses'],
+    ['รับยา / สินค้าเข้าคลัง', 'เมนูคลังยา / สินค้า → รับเข้า: ใส่ล็อต วันหมดอายุ จำนวน และต้นทุนรวม → ระบบคิดต้นทุนต่อหน่วยให้อัตโนมัติ (ใช้คำนวณกำไรต่อบริการ)', 'inventory'],
+    ['ตั้งเป้ายอดขาย & ค่าคอม', 'ภาพรวมคลินิก → แท็บการเงิน → ตั้งเป้าคลินิกและเป้ารายพนักงาน, ปรับ % ค่าคอมพนักงานขาย', 'dashboard'],
+    ['อนุมัติบัญชีพนักงาน', 'พนักงานกด “สมัครใช้งาน” ที่หน้าเข้าสู่ระบบ → แอดมินไป ตั้งค่า → ผู้ใช้งาน → กดอนุมัติ / ตั้งเป็นแอดมิน / ระงับ', 'settings', 'user']] },
+  { id: 'dash', ic: 'home', c: '#7c6cf2', t: 'ภาพรวมคลินิก (แดชบอร์ด)', sum: 'เห็นทุกตัวเลขสำคัญของคลินิกในหน้าเดียว แบ่ง 5 แท็บ', feat: [
+    'แท็บภาพรวม: ลูกค้าวันนี้ นัดวันนี้ รายรับวันนี้/เดือนนี้ (เทียบเดือนก่อน) ลูกค้าใหม่ คอร์สคงค้าง กราฟรายรับ 7 วัน/30 วัน/12 เดือน สัดส่วนรายรับ นัด 7 วันข้างหน้า วงแหวนเป้ายอดขาย และรายชื่อที่ต้องโทรตาม',
+    'แท็บลูกค้า: รายชื่อโทรติดตาม 4 กลุ่ม (หายไป >60 วัน · คอร์สใกล้หมดอายุ · ถึงรอบทำซ้ำ · วันเกิดเดือนนี้) กดโทรหรือกดนัดได้ทันที, ลูกค้าใหม่ vs ลูกค้าเก่า, อัตรากลับมาซื้อซ้ำ, ยอดเฉลี่ย/ลูกค้า, ช่องทางที่รู้จัก → ยอดขายจริง, VIP 10 อันดับ',
+    'แท็บการดำเนินงาน: Heatmap วัน×ชั่วโมงที่ลูกค้าแน่น (ใช้จัดเวร/จัดโปร), อัตราการใช้ห้องและแพทย์ (คิดจากเวลาเปิด-ปิดที่ตั้งไว้), อัตราไม่มาตามนัดแยกตามช่องทางและบริการ',
+    'แท็บการเงิน (แอดมินเท่านั้น): มูลค่าคอร์สคงค้าง (เงินที่รับมาแล้วแต่ยังไม่ได้ให้บริการ), เป้ายอดขายรายคน, ต้นทุนยา + ค่ามือ + กำไรต่อบริการ, ค่าคอมพนักงานขาย, ค่ามือแพทย์',
+    'แท็บ Before / After: คลังรูปก่อน-หลังจากบันทึกการรักษา กดดูรายละเอียดเคสได้'], how: [
+    'กราฟทุกอันกดปุ่มด้านบนเพื่อสลับ 5 แบบ (แท่งตั้ง แท่งนอน วงกลม โดนัท เรดาร์) ระบบจำแบบที่เลือกไว้',
+    'ชี้เมาส์ที่แท่ง/ชิ้นเพื่อดูยอด · กดที่ป้ายสี (legend) เพื่อล็อกไฮไลต์ · กดซ้ำเพื่อยกเลิก',
+    'กดการ์ดตัวเลข (KPI) เพื่อกระโดดไปแท็บ/หน้าที่เกี่ยวข้อง'] , go: 'dashboard' },
+  { id: 'ap', ic: 'cal', c: '#f2557a', t: 'นัดหมาย (ปฏิทินพุทธศักราช)', sum: 'ปฏิทินรายเดือน ไฮไลต์เสาร์-อาทิตย์และวันหยุดราชการ กันนัดซ้อน', how: [
+    'กดปุ่ม + บนช่องวันที่ หรือปุ่ม “เพิ่มนัด” → เลือกลูกค้า บริการ แพทย์ ห้อง วัน-เวลา ระยะเวลา',
+    'ระบบตรวจอัตโนมัติ: ถ้าแพทย์หรือห้องถูกจองช่วงเวลาเดียวกัน จะแจ้งเตือนและไม่ให้บันทึก',
+    'เปลี่ยนสถานะนัด: นัดแล้ว → มาแล้ว / เสร็จ / ไม่มา / ยกเลิก (สถานะ “ไม่มา” ใช้คำนวณอัตรา No-show)',
+    'กดนัดที่ “มาแล้ว” เพื่อบันทึกการรักษาต่อได้ทันที'], add: [
+    'เพิ่ม/แก้วันหยุดคลินิกหรือวันหยุดราชการ: ตั้งค่า → วันหยุด (วันหยุดจะเป็นสีแดงในปฏิทิน)'], go: 'appointments' },
+  { id: 'cus', ic: 'users', c: '#20c3a6', t: 'ลูกค้า / ประวัติ', sum: 'แฟ้มประวัติลูกค้าครบ: ข้อมูลส่วนตัว แพ้ยา โรคประจำตัว คอร์ส การรักษา ใบเสร็จ', how: [
+    'ค้นหาลูกค้าจากช่องค้นหาด้านบนได้ทุกหน้า (HN, ชื่อ, ชื่อเล่น, เบอร์โทร)',
+    'กดชื่อลูกค้าเพื่อเปิดโปรไฟล์: เห็นคอร์สคงเหลือ ประวัติการรักษา รูปก่อน-หลัง ใบเสร็จ และนัดหมาย',
+    'ข้อมูล “แพ้ยา” จะแสดงเป็นแถบแดงเตือนทุกครั้งที่เปิดโปรไฟล์หรือบันทึกการรักษา'], add: [
+    'ลูกค้าใหม่: ปุ่ม “ลูกค้าใหม่” → ระบบสร้าง HN ให้อัตโนมัติ', 'ใส่ “ช่องทางที่รู้จัก” ทุกครั้ง เพื่อให้กราฟช่องทาง → ยอดขาย แม่นยำ'], go: 'customers' },
+  { id: 'course', ic: 'layers', c: '#f7b733', t: 'คอร์สความงาม', sum: 'สร้างคอร์สแบบหลายครั้ง ตัดครั้งอัตโนมัติเมื่อบันทึกการรักษา', how: [
+    'แอดมินเท่านั้นที่สร้าง/แก้ราคา/อัปโหลดรูปปกคอร์สได้ พนักงานดูได้อย่างเดียว',
+    'กดที่กรอบรูปบนการ์ดเพื่อเปลี่ยนรูปปก ระบบย่อรูปให้อัตโนมัติ (อัปโหลดเร็ว)',
+    'เมื่อขายคอร์ส ระบบเปิด “คอร์สของลูกค้า” พร้อมวันหมดอายุ และนับครั้งคงเหลือให้'], add: [
+    'เพิ่มคอร์สใหม่: ปุ่ม “สร้างคอร์ส” → เลือกบริการในคอร์ส + จำนวนครั้งของแต่ละบริการ → ราคา → อายุคอร์ส'], go: 'courses' },
+  { id: 'sale', ic: 'card', c: '#3aa0ff', t: 'ขาย / รับชำระเงิน & ใบเสร็จ', sum: 'POS ขายคอร์ส บริการ สินค้า ออกใบเสร็จพิมพ์ได้', how: [
+    'เลือกลูกค้า → เพิ่มรายการ (คอร์ส/บริการ/สินค้า) → ส่วนลด → วิธีชำระ (เงินสด โอน บัตร) → ชำระเงิน',
+    'แอดมินเลือก “พนักงานขาย” แทนคนอื่นได้ (ใช้คิดยอดขายและค่าคอม) · พนักงานทั่วไปยอดจะเป็นของตัวเองอัตโนมัติ',
+    'ประวัติใบเสร็จ: พิมพ์ซ้ำได้ · ยกเลิกบิลได้เฉพาะแอดมิน (ระบบคืนสต็อกและคอร์สให้)',
+    'ขายสินค้า ระบบตัดสต็อกแบบ FEFO (ล็อตที่หมดอายุก่อนออกก่อน)'], go: 'sales' },
+  { id: 'tr', ic: 'spark', c: '#c06cf0', t: 'บันทึกการรักษา + รูป Before/After', sum: 'บันทึกหัตถการ ตัดคอร์ส ตัดยา และแนบรูปก่อน-หลัง', how: [
+    'ปุ่ม “บันทึกการรักษา” → เลือกลูกค้า → ใช้คอร์สที่มี (ตัดครั้งอัตโนมัติ) หรือบริการครั้งเดียว',
+    'ใส่ยา/สินค้าที่ใช้ → ระบบตัดสต็อกและคิดต้นทุนยาให้',
+    'กดกรอบ “อัปโหลดรูปก่อนทำ / หลังทำ” → เลือกรูปจากมือถือหรือคอมได้ทันที รูปไปอยู่ในคลัง Before/After'], tip: '🔒 ใช้รูปเผยแพร่เฉพาะเคสที่ลูกค้ายินยอมเป็นลายลักษณ์อักษร (PDPA)', go: 'treatments' },
+  { id: 'inv', ic: 'box', c: '#20c3a6', t: 'คลังยา / สินค้า', sum: 'ติดตามสต็อกแบบล็อต วันหมดอายุ ต้นทุน และแจ้งเตือนใกล้หมด', how: [
+    'รับเข้า: ใส่ล็อต วันหมดอายุ จำนวน ต้นทุนรวม → ต้นทุนต่อหน่วยคำนวณให้',
+    'ปรับสต็อก: กรณีชำรุด/สูญหาย/นับสต็อก ใส่เหตุผลไว้ตรวจย้อนหลังได้',
+    'สินค้าต่ำกว่าจุดสั่งซื้อ หรือใกล้หมดอายุ จะขึ้นแถบเตือนที่หน้าภาพรวม'], go: 'inventory' },
+  { id: 'ss', ic: 'trophy', c: '#ff8a4c', t: 'สรุปยอดขายพนักงาน', sum: 'จัดอันดับยอดขาย โพเดียม 3 อันดับ แยกคอร์ส แยกเดือน', how: [
+    'แอดมินเห็นทุกคนเรียงอันดับ · พนักงานเห็นเฉพาะยอดของตัวเอง (ดูได้อย่างเดียว แก้ไขไม่ได้)',
+    'กรองตามเดือน / พนักงาน / ประเภทสินค้า และพิมพ์รายงานได้'], go: 'staffsales' },
+  { id: 'rep', ic: 'chart', c: '#f2557a', t: 'รายงาน (แอดมิน)', sum: 'รายงานรายรับตามช่วงวัน ช่องทางชำระ ประเภทรายการ', how: ['เลือกช่วงวันที่ → ดูยอดรวม กราฟ และตาราง → พิมพ์หรือบันทึกเป็น PDF จากเบราว์เซอร์'], go: 'reports' },
+  { id: 'set', ic: 'gear', c: '#a99260', t: 'ตั้งค่าระบบ', sum: 'ศูนย์รวมการตั้งค่าทั้งหมด (แอดมินแก้ได้)', feat: [
+    'ข้อมูลคลินิก: ชื่อ ที่อยู่ เบอร์ LINE Facebook เวลาทำการ ลิงก์แผนที่ (แสดงที่ฟุตเตอร์), เวลาเปิด-ปิด, % ค่าคอม, เป้ายอดขาย, รูปและข้อความหน้าเข้าสู่ระบบ',
+    'บริการ / หัตถการ · แพทย์ / ผู้ทำ · ห้อง · วันหยุด · ผู้ใช้งาน · การเชื่อมต่อ Google Sheet'], go: 'settings' },
+  { id: 'role', ic: 'users', c: '#7c6cf2', t: 'สิทธิ์ผู้ใช้งาน (แอดมิน vs พนักงาน)', table: [
+    ['ฟังก์ชัน', 'แอดมิน', 'พนักงาน'],
+    ['นัดหมาย / ลูกค้า / บันทึกการรักษา', '✅', '✅'], ['ขาย / รับชำระเงิน', '✅ เลือกผู้ขายแทนได้', '✅ ยอดเป็นของตัวเอง'],
+    ['ใบเสร็จ', '✅ ทั้งหมด + ยกเลิกบิล', '👁 เฉพาะของตัวเอง'], ['สร้าง/แก้คอร์ส ราคา รูปปก', '✅', '👁 ดูอย่างเดียว'],
+    ['สรุปยอดขายพนักงาน', '✅ ทุกคน + อันดับ', '👁 เฉพาะตัวเอง'], ['แท็บการเงิน (กำไร ค่าคอม เป้า)', '✅', '❌'],
+    ['รายงาน', '✅', '❌'], ['ตั้งค่า / อนุมัติผู้ใช้', '✅', '❌'], ['คู่มือ & คุณสมบัติ (หน้านี้)', '✅', '❌']] },
+  { id: 'sheet', ic: 'grid', c: '#20c3a6', t: 'ข้อมูลใน Google Sheet', sum: 'ทุกข้อมูลเก็บใน Google Sheet ของคลินิก แก้ได้ทั้งในแอปและในชีต', feat: [
+    'แต่ละเมนูคือ 1 แผ่นงาน: Customers (ลูกค้า), Appointments (นัด), Invoices + InvoiceItems (ใบเสร็จ), CustomerCourses (คอร์สลูกค้า), Treatments (การรักษา), Products + Lots (คลัง), Services, Courses, Staff, Rooms, Holidays, Settings, Users',
+    'หัวคอลัมน์เป็นภาษาไทยและระบายสีพาสเทลแยกคอลัมน์ อ่านง่าย',
+    'เพิ่มแถวในชีตเองได้ ระบบจะสร้างรหัสให้เมื่อซิงก์ · แอปดึงข้อมูลใหม่อัตโนมัติทุก 60 วินาที'], how: [
+    'อัปเดตโค้ดเซิร์ฟเวอร์: Apps Script → วางไฟล์ Code.gs ใหม่ → บันทึก → รันฟังก์ชัน formatAllSheets หนึ่งครั้ง → Deploy → Manage deployments → แก้ไข → Version: New version → Deploy',
+    'อย่าแชร์ Google Sheet ให้พนักงานโดยตรง (ข้อมูลยอดขายและรหัสผ่านอยู่ในชีต) ให้ใช้งานผ่านแอปเท่านั้น'], tip: 'รหัสผ่านถูกเข้ารหัส (SHA-256 + salt) ไม่มีใครเห็นรหัสจริง แม้แต่แอดมิน' }];
+const GUIDE_WHY = [['ใช้ได้ทุกอุปกรณ์', 'คอม แท็บเล็ต มือถือ — ไม่ต้องติดตั้งโปรแกรม เปิดผ่านลิงก์', 'phone', '#3aa0ff'], ['ข้อมูลเป็นของคลินิก 100%', 'เก็บใน Google Sheet ของคลินิกเอง ไม่มีค่าเช่าระบบรายเดือน', 'grid', '#20c3a6'], ['กันงานพลาด', 'กันนัดซ้อนแพทย์/ห้อง เตือนแพ้ยา ตัดคอร์ส-ตัดสต็อกอัตโนมัติ', 'shield', '#f2557a'], ['เพิ่มยอดขาย', 'บอกว่าใครควรโทรตาม ใครถึงรอบ ใครคอร์สใกล้หมด ใครเป็น VIP', 'heart', '#c06cf0'], ['รู้กำไรจริง', 'ต้นทุนยา ค่ามือ ค่าคอม กำไรต่อบริการ มูลค่าคอร์สคงค้าง', 'coins', '#f7b733'], ['ปลอดภัย & แยกสิทธิ์', 'พนักงานเห็นเฉพาะของตัวเอง แอดมินคุมทั้งหมด รหัสผ่านเข้ารหัส', 'lock', '#7c6cf2']];
+const GUIDE_FAQ = [['พนักงานเข้าระบบไม่ได้', 'ตรวจที่ ตั้งค่า → ผู้ใช้งาน ว่าสถานะเป็น “อนุมัติ” แล้ว · ลืมรหัส: แอดมินกดรีเซ็ตรหัสให้ได้'],
+  ['แก้ข้อมูลในชีตแล้วแอปยังไม่เปลี่ยน', 'รอไม่เกิน 60 วินาที หรือกดรีเฟรชหน้าเว็บ'], ['อัปโหลดรูปไม่ได้', 'ตรวจว่าวาง Code.gs ล่าสุดและ Deploy เวอร์ชันใหม่แล้ว · ครั้งแรกต้องกดอนุญาตสิทธิ์ Google Drive'],
+  ['ขายผิด / ต้องคืนเงิน', 'แอดมินเปิด ใบเสร็จ → ยกเลิกบิล (ระบบคืนสต็อกและคอร์ส) แล้วออกบิลใหม่'],
+  ['กราฟกำไรเป็น 0', 'ต้องใส่ “ต้นทุนรวม” ตอนรับยาเข้าคลัง และใส่ “ค่ามือต่อครั้ง” ในบริการ'], ['รายชื่อ “ถึงรอบทำซ้ำ” ว่าง', 'ใส่ “รอบทำซ้ำ (วัน)” ให้บริการที่ต้องทำซ้ำ เช่น Botox 120, Filler 270, HIFU 180'],
+  ['ที่ตั้งคลินิกในฟุตเตอร์ยังว่าง', 'ตั้งค่า → ข้อมูลคลินิก ใส่ที่อยู่ (และลิงก์ Google Maps ถ้ามี) ปุ่ม “เปิดแผนที่ / นำทาง” จะขึ้นเอง']];
+function gTitle(ic, c, t) { return `<span class="g-ic" style="--k:${c}">${(I[ic] || I.star || '')}</span><b>${t}</b>`; }
+function gSec(g, i) {
+  const q = (S.gq || '').trim().toLowerCase(); const txt = JSON.stringify(g).toLowerCase();
+  if (q && !txt.includes(q)) return '';
+  const li = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  const body = (g.steps ? `<ol class="g-steps">${g.steps.map(([h, d, pg, tb], n) => `<li><span class="n">${n + 1}</span><div><b>${h}</b><p>${d}</p></div>${pg ? `<button class="btn sm" onclick="${tb ? `S.stab='${tb}';` : ''}go('#/${pg}')">ไปที่หน้านี้ →</button>` : ''}</li>`).join('')}</ol>` : '')
+    + (g.feat ? `<h4>✨ ทำอะไรได้บ้าง</h4>${li(g.feat)}` : '') + (g.how ? `<h4>🧭 วิธีใช้งาน</h4>${li(g.how)}` : '') + (g.add ? `<h4>➕ วิธีเพิ่ม / แก้ไข</h4>${li(g.add)}` : '')
+    + (g.table ? `<div class="tw"><table class="t g-tb">${g.table.map((r, n) => `<tr>${r.map(c => n ? `<td>${c}</td>` : `<th>${c}</th>`).join('')}</tr>`).join('')}</table></div>` : '')
+    + (g.tip ? `<div class="g-tip">💡 ${g.tip}</div>` : '') + (g.go ? `<button class="btn pri sm" style="margin-top:10px" onclick="go('#/${g.go}')">เปิดเมนู ${g.t.split(' (')[0]} →</button>` : '');
+  return `<details class="g-sec card" style="--k:${g.c};animation-delay:${i * 50}ms"${q || (S.gopen || 'start') === g.id ? ' open' : ''} ontoggle="if(this.open)S.gopen='${g.id}'"><summary>${gTitle(g.ic, g.c, g.t)}${g.sum ? `<span class="mut sm">${g.sum}</span>` : ''}<i class="g-arr">⌄</i></summary><div class="g-body">${body}</div></details>`;
+}
+V.guide = () => {
+  if (!isAdmin()) return `<div class="card">${empty('คู่มือระบบสำหรับแอดมินเท่านั้น', I.lock || I.book)}</div>`;
+  return `<div class="g-hero card"><div class="g-hero-t"><span class="chip">สำหรับผู้ดูแลระบบ</span><h2>คู่มือ & คุณสมบัติระบบ ${esc(setting('clinicName', 'SKN clinic'))}</h2><p>ระบบบริหารคลินิกความงามครบวงจร — นัดหมาย ประวัติลูกค้า คอร์ส ขาย ใบเสร็จ การรักษา คลังยา ยอดขายพนักงาน และวิเคราะห์ธุรกิจ เชื่อมกับ Google Sheet ของคลินิก</p>
+    <div class="g-search">${I.search || ''}<input placeholder="ค้นหาในคู่มือ เช่น คอร์ส, ค่าคอม, รูป, วันหยุด…" value="${esc(S.gq || '')}" oninput="S.gq=this.value;clearTimeout(window._gq);window._gq=setTimeout(()=>{render();const i=document.querySelector('.g-search input');i.focus();i.setSelectionRange(i.value.length,i.value.length)},350)"></div></div>
+    <div class="g-book">${I.book}</div></div>
+  ${S.gq ? '' : `<h3 class="g-h">ทำไมระบบนี้ดี</h3><div class="g-why">${GUIDE_WHY.map(([t, d, ic, c], i) => `<div class="card tilt g-w" style="--k:${c};animation-delay:${i * 60}ms"><span class="g-ic" style="--k:${c}">${I[ic] || I.star || ''}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div>`}
+  <h3 class="g-h">คู่มือการใช้งานแต่ละเมนู <span class="mut sm">กดหัวข้อเพื่อเปิด/ปิด</span></h3>
+  <div class="g-list">${GUIDE.map(gSec).join('') || `<div class="card">${empty('ไม่พบหัวข้อที่ค้นหา')}</div>`}</div>
+  <h3 class="g-h">คำถามที่พบบ่อย & แก้ปัญหา</h3>
+  <div class="g-faq">${GUIDE_FAQ.filter(f => !S.gq || (f[0] + f[1]).toLowerCase().includes(S.gq.toLowerCase())).map(([q, a]) => `<details class="card g-q"><summary>❓ ${q}</summary><p>${a}</p></details>`).join('')}</div>`;
 };
 
 /* ======================= DEMO AUTH (โหมดเดโม: ผู้ใช้เก็บในเบราว์เซอร์) ======================= */
