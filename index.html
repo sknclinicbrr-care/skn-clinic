@@ -1179,6 +1179,84 @@ var Logic = (function () {
         });
       }
       [3, 5, 9].forEach(function (d, j) { R('save', { table: 'Appointments', record: { date: addDays(today, d), time: ['11:00', '14:00', '16:00'][j], customerId: ids[5 + j], serviceId: svs[j], staffId: ['ST1', 'ST2', 'ST3'][j], roomId: ['RM2', 'RM3', 'RM1'][j], duration: 60, note: 'นัดติดตามผล' } }); });
+      /* ===== ข้อมูลเดโมแบบจัดเต็ม: ลูกค้า 40+ ราย พนักงานขาย 6 คน ยอดขาย 12 เดือน การรักษา นัดหมาย ===== */
+      var rs = 20251208; var rnd = function () { rs = (rs * 16807) % 2147483647; return (rs - 1) / 2147483646; };
+      var pick = function (a) { return a[Math.floor(rnd() * a.length)]; };
+      var T = function (a, p) { try { return run(db, a, p, AU).result; } catch (e) { return null; } };
+      var setS = function (k, v) { var x = db.Settings.filter(function (r) { return r.key === k; })[0]; if (x) x.value = String(v); else db.Settings.push({ key: k, value: String(v) }); };
+      setS('address', 'ที่อยู่ตัวอย่าง (โหมดเดโม) — แก้ได้ที่ ตั้งค่า → ข้อมูลคลินิก'); setS('phone', '0XX-XXX-XXXX (ตัวอย่าง)');
+      [['admin', 90000], ['nok', 70000], ['fern', 60000], ['mai', 60000], ['beam', 50000], ['joy', 40000]].forEach(function (t) { setS('target_' + t[0], t[1]); });
+      setS('targetClinic', 380000);
+      var s4 = T('save', { table: 'Staff', record: { name: 'พญ.ณัฐริกา งามยิ่ง', role: 'แพทย์', active: '1' } }), s5 = T('save', { table: 'Staff', record: { name: 'คุณเมย์ ใจดี', role: 'บิวตี้เทอราพิสต์', active: '1' } });
+      var r4 = T('save', { table: 'Rooms', record: { name: 'ห้องเลเซอร์ 2', active: '1' } });
+      var DOC = ['ST1', 'ST2', s4 ? s4.id : 'ST1'], NUR = ['ST3', s5 ? s5.id : 'ST3'], LASR = ['RM2', r4 ? r4.id : 'RM2'];
+      T('receive', { productId: 'PD1', lotNo: 'BT2609', qty: 6000, expDate: addDays(today, 540), cost: 90000 });
+      T('receive', { productId: 'PD2', lotNo: 'HA2609', qty: 120, expDate: addDays(today, 600), cost: 360000 });
+      T('receive', { productId: 'PD3', lotNo: 'EM2609', qty: 4000, expDate: addDays(today, 500), cost: 40000 });
+      T('receive', { productId: 'PD4', lotNo: 'SR2609', qty: 200, expDate: addDays(today, 700), cost: 100000 });
+      T('receive', { productId: 'PD5', lotNo: 'SN2609', qty: 300, expDate: addDays(today, 700), cost: 90000 });
+      var FN = ['ณัฐธิดา', 'สุภาวดี', 'กัญญารัตน์', 'วิภาวี', 'ปิยะนุช', 'จิราพร', 'อรอุมา', 'ศิริพร', 'มณีรัตน์', 'พัชราภา', 'นันทนา', 'ธิดารัตน์', 'เบญจมาศ', 'รัตนาภรณ์', 'สุดารัตน์', 'กนกวรรณ', 'ชนิดา', 'ปาริชาติ', 'อัญชลี', 'ภัทรา', 'ธีรวัฒน์', 'กิตติพงษ์', 'ณัฐวุฒิ', 'อรรถพล', 'ศรัณย์', 'พิมพ์มาดา', 'ขวัญใจ', 'ดวงพร', 'เกศินี', 'วราภรณ์', 'สิริมา', 'นภัสสร'];
+      var LN = ['ใจดี', 'มีสุข', 'ทองคำ', 'ศรีสวัสดิ์', 'บุญมา', 'แสงจันทร์', 'พรหมมา', 'วงศ์ไทย', 'สมบูรณ์', 'รุ่งโรจน์', 'เพชรงาม', 'กิตติกุล'];
+      var NK = ['ฝน', 'แนน', 'เมย์', 'ปลา', 'บี', 'จ๋า', 'อ้อม', 'ฟ้า', 'นุ่น', 'ข้าวหอม', 'ปิ่น', 'ต้นข้าว', 'มุก', 'เจน', 'แอน', 'ใบเตย'];
+      var SRC = ['Facebook', 'Facebook', 'LINE', 'LINE', 'TikTok', 'TikTok', 'Instagram', 'Google', 'Walk-in', 'เพื่อนแนะนำ', 'เพื่อนแนะนำ'];
+      var SKN = ['ผิวมัน', 'ผิวผสม', 'ผิวแห้ง', 'ผิวปกติ', 'ผิวแพ้ง่าย'], mmNow = +today.slice(5, 7);
+      FN.forEach(function (f, i) {
+        var male = i >= 20 && i <= 24, bm = i % 6 === 0 ? mmNow : 1 + Math.floor(rnd() * 12);
+        var r = T('save', { table: 'Customers', record: { name: 'คุณ' + f + ' ' + LN[i % LN.length], nickname: NK[i % NK.length], phone: '08' + (10000000 + Math.floor(rnd() * 89999999)), gender: male ? 'ชาย' : 'หญิง', birthdate: (1978 + Math.floor(rnd() * 26)) + '-' + pad(bm, 2) + '-' + pad(1 + Math.floor(rnd() * 27), 2), skinType: pick(SKN), source: pick(SRC), allergy: i % 9 === 4 ? 'แพ้ยาชา (ผื่นคัน)' : '' } });
+        if (r) ids.push(r.id);
+      });
+      var loyal = ids.slice(0, 22), lost = ids.slice(22, 30), fresh = ids.slice(30);
+      var SELL = ['admin', 'nok', 'nok', 'fern', 'fern', 'mai', 'mai', 'beam', 'joy'], PAY = ['เงินสด', 'โอนเงิน', 'โอนเงิน', 'QR พร้อมเพย์', 'QR พร้อมเพย์', 'บัตรเครดิต'];
+      var COS = [['CO1', 12500], ['CO2', 16900], ['CO3', 10900], ['CO4', 4500], ['CO5', 8900]], SVS = [['SV1', 1500], ['SV2', 2900], ['SV3', 8900], ['SV4', 5900], ['SV5', 12000], ['SV6', 1900]];
+      var dNow = +today.slice(8, 10);
+      for (var m2 = 11; m2 >= 0; m2--) {
+        var b2 = new Date(+today.slice(0, 4), +today.slice(5, 7) - 1 - m2, 1), dim = new Date(b2.getFullYear(), b2.getMonth() + 1, 0).getDate();
+        var lastDay = m2 === 0 ? Math.max(1, dNow) : dim, n2 = m2 === 0 ? Math.round(24 * lastDay / dim) + 18 : 12 + (11 - m2) + Math.floor(rnd() * 6);
+        for (var k2 = 0; k2 < n2; k2++) {
+          var day = 1 + Math.floor(rnd() * lastDay), dt2 = b2.getFullYear() + '-' + pad(b2.getMonth() + 1, 2) + '-' + pad(day, 2);
+          var pool = m2 >= 3 ? loyal.concat(lost) : (m2 === 0 ? loyal.concat(fresh, fresh) : loyal), cu2 = pick(pool), roll = rnd(), its2 = [];
+          if (roll < .58) { var co2 = pick(COS); its2.push({ type: 'course', refId: co2[0], qty: 1, price: co2[1] }); }
+          else if (roll < .86) { var sv4 = pick(SVS); its2.push({ type: 'service', refId: sv4[0], qty: 1, price: sv4[1] }); }
+          if (rnd() < .3 || !its2.length) its2.push(rnd() < .5 ? { type: 'product', refId: 'PD5', qty: 1 + Math.floor(rnd() * 2), price: 890 } : { type: 'product', refId: 'PD4', qty: 1, price: 1290 });
+          T('sell', { customerId: cu2, items: its2, payMethod: pick(PAY), discount: rnd() < .2 ? 500 : 0, date: dt2, sellerUser: pick(SELL), staffId: pick(DOC) });
+        }
+      }
+      db.Invoices.forEach(function (iv) { iv.datetime = iv.datetime.slice(0, 10) + ' ' + ['10:', '11:', '13:', '14:', '15:', '16:', '17:', '18:', '19:'][Math.floor(rnd() * 9)] + pad(Math.floor(rnd() * 60), 2); });
+      var SVP = { SV1: ['', 0], SV2: ['PD3', 10], SV3: ['PD3', 15], SV4: ['PD1', 50], SV5: ['PD2', 1], SV6: ['PD3', 5] };
+      var SVA = { SV1: 'ใบหน้า', SV2: 'ใบหน้า', SV3: 'กรอบหน้า ใต้คาง', SV4: 'กรามทั้ง 2 ข้าง', SV5: 'ร่องแก้ม/ใต้ตา', SV6: 'รักแร้' };
+      var HR2 = ['10:00', '10:30', '11:00', '11:30', '13:00', '13:30', '14:00', '15:00', '15:30', '16:00', '17:00', '18:00', '18:30', '19:00'];
+      db.CustomerCourses.slice().forEach(function (cc) {
+        if (cc.status === 'ยกเลิก') return;
+        var its3 = pj(cc.items, []), dleft = Math.round((new Date(today) - new Date(cc.purchaseDate)) / 864e5);
+        its3.forEach(function (it) {
+          var tot = num(it.total) - num(it.used), use = Math.min(tot, Math.floor(dleft / 21) + (rnd() < .5 ? 0 : -1));
+          if (rnd() < .15) use = Math.min(tot, use + 1);
+          for (var u = 0; u < use; u++) {
+            var td = addDays(cc.purchaseDate, (u + (cc.courseId ? 0 : 0)) * 21 + 1 + Math.floor(rnd() * 6)); if (td >= today || td > cc.expireDate || (lost.indexOf(cc.customerId) >= 0 && td > addDays(today, -70))) break;
+            var sv5 = it.serviceId, doc = ['SV1', 'SV6'].indexOf(sv5) >= 0 ? pick(NUR) : pick(DOC), pr2 = SVP[sv5] || ['', 0];
+            T('treat', { customerId: cc.customerId, customerCourseId: cc.id, serviceId: sv5, staffId: doc, roomId: sv5 === 'SV2' || sv5 === 'SV6' ? pick(LASR) : (sv5 === 'SV1' ? 'RM1' : 'RM3'), date: td, time: pick(HR2), area: SVA[sv5] || '', detail: 'บันทึกตัวอย่าง (เดโม)', result: pick(['ผลดี ไม่มีผลข้างเคียง', 'ผิวกระจ่างใสขึ้น', 'รอยแดงเล็กน้อย หายใน 1 วัน', 'ลูกค้าพึงพอใจมาก']), products: pr2[0] ? [{ productId: pr2[0], qty: pr2[1] }] : [] });
+          }
+        });
+      });
+      [['CO5', 70], ['CO5', 62], ['CO4', 95], ['CO4', 105], ['CO1', 160], ['CO2', 225]].forEach(function (x, i) { T('sell', { customerId: loyal[(i * 3 + 2) % loyal.length], items: [{ type: 'course', refId: x[0], qty: 1, price: (COS.filter(function (c) { return c[0] === x[0]; })[0] || [0, 0])[1] }], payMethod: pick(PAY), date: addDays(today, -x[1]), sellerUser: pick(SELL), staffId: pick(DOC) }); });
+      var NS = { TikTok: .26, Instagram: .2, Facebook: .12, LINE: .07, Google: .1, 'Walk-in': .03, 'เพื่อนแนะนำ': .04 };
+      for (var dp = 90; dp >= 1; dp--) {
+        var dte2 = addDays(today, -dp), na = 2 + Math.floor(rnd() * 3);
+        for (var a2 = 0; a2 < na; a2++) {
+          var cu3 = pick(loyal.concat(fresh)), cobj = get(db, 'Customers', cu3) || {}, sv6 = pick(SVS)[0], svo = get(db, 'Services', sv6) || {};
+          var ap2 = T('save', { table: 'Appointments', record: { date: dte2, time: pick(HR2), customerId: cu3, serviceId: sv6, staffId: ['SV1', 'SV6'].indexOf(sv6) >= 0 ? pick(NUR) : pick(DOC), roomId: sv6 === 'SV2' || sv6 === 'SV6' ? pick(LASR) : (sv6 === 'SV1' ? 'RM1' : 'RM3'), duration: num(svo.duration) || 60 } });
+          if (!ap2) continue;
+          var rr = rnd(), pns = (NS[cobj.source] || .08) + (sv6 === 'SV5' ? .08 : 0);
+          get(db, 'Appointments', ap2.id).status = rr < pns ? 'ไม่มา' : (rr < pns + .07 ? 'ยกเลิก' : 'เสร็จ');
+        }
+      }
+      for (var df = 0; df <= 21; df++) {
+        var dte3 = addDays(today, df), nf = df === 0 ? 3 : 1 + Math.floor(rnd() * 4);
+        for (var a3 = 0; a3 < nf; a3++) {
+          var sv7 = pick(SVS)[0], svo2 = get(db, 'Services', sv7) || {};
+          T('save', { table: 'Appointments', record: { date: dte3, time: pick(HR2), customerId: pick(loyal.concat(fresh)), serviceId: sv7, staffId: ['SV1', 'SV6'].indexOf(sv7) >= 0 ? pick(NUR) : pick(DOC), roomId: sv7 === 'SV2' || sv7 === 'SV6' ? pick(LASR) : (sv7 === 'SV1' ? 'RM1' : 'RM3'), duration: num(svo2.duration) || 60, note: pick(['', '', 'นัดติดตามผล', 'ลูกค้าขอเวลาเย็น', 'ครั้งแรก ปรึกษาก่อนทำ']) } });
+        }
+      }
       Object.keys(SCHEMA).forEach(function (t) { ch[t] = 1; });
     }
     return Object.keys(ch);
@@ -2163,7 +2241,7 @@ const C3 = {
     const el = document.getElementById(elId); if (!el) return;
     o.type = lsGet('skn_ct_' + o.key) || o.def || 'bar';
     o.lock = null; o.el = el; this.store[elId] = o;
-    o.colors = o.colors || o.labels.map((_, i) => C3_COLORS[i % C3_COLORS.length]);
+    { const base = o.colors && o.colors.length ? o.colors : C3_COLORS; o.colors = o.labels.map((_, i) => i < base.length ? base[i] : C3_COLORS[i % C3_COLORS.length]); }
     this.draw(elId);
   },
   setType(elId, t) { const o = this.store[elId]; o.type = t; o.lock = null; lsSet('skn_ct_' + o.key, t); this.draw(elId); },
@@ -3055,11 +3133,14 @@ $('#gsearch').addEventListener('keydown', e => {
 (async function init() {
   if (isDemo()) {
     let d = null; try { d = JSON.parse(lsGet('skn_demo') || 'null'); } catch (e) { }
-    if (!d || !d.Customers || lsGet('skn_demo_v') !== '6') { d = {}; Logic.seed(d, true); lsSet('skn_demo_v', '6'); }
+    if (!d || !d.Customers || lsGet('skn_demo_v') !== '7') { d = {}; Logic.seed(d, true); lsSet('skn_demo_v', '7'); }
     if (!d.Users) d.Users = [
       { username: 'admin', hash: await sha('skn1234'), name: 'ผู้ดูแลระบบ', position: 'ผู้จัดการคลินิก', phone: '', role: 'admin', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
       { username: 'nok', hash: await sha('123456'), name: 'นกน้อย ใจงาม', position: 'พนักงานขาย', phone: '0822222222', role: 'staff', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
       { username: 'fern', hash: await sha('123456'), name: 'เฟิร์น สุขใจ', position: 'พนักงานต้อนรับ', phone: '0833333333', role: 'staff', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
+      { username: 'mai', hash: await sha('123456'), name: 'ใหม่ ดาวเด่น', position: 'พนักงานขาย', phone: '0844444444', role: 'staff', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
+      { username: 'beam', hash: await sha('123456'), name: 'บีม รักงาน', position: 'ที่ปรึกษาความงาม', phone: '0855555555', role: 'staff', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
+      { username: 'joy', hash: await sha('123456'), name: 'จอย สดใส', position: 'พนักงานต้อนรับ', phone: '0866666666', role: 'staff', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
       { username: 'pim', hash: await sha('123456'), name: 'พว.กานต์ธิดา แก้วงาม', position: 'พยาบาล', phone: '0811111111', role: 'staff', status: 'รออนุมัติ', createdAt: nowStr(), lastLogin: '' }];
     S.db = d; saveDemo();
     const tok = ssGet('skn_demo_tok'), u = tok && d.Users.find(x => x.username === tok && x.status === 'อนุมัติ');
