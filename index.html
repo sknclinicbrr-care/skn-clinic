@@ -829,7 +829,7 @@ body.side-mini .nav-ind{left:12px;right:12px}
     <div class="side-user" id="sideUser"></div>
   </aside>
   <div class="main" onclick="if(window.innerWidth<900&&document.getElementById('side').classList.contains('open')&&!event.target.closest('.burger'))document.getElementById('side').classList.remove('open')">
-    <div id="demoBar" class="demo-bar hidden">โหมดเดโม — ข้อมูลตัวอย่างเก็บอยู่ในเบราว์เซอร์นี้เท่านั้น · ไปที่ <a href="#/settings/conn">ตั้งค่า → การเชื่อมต่อ</a> เพื่อเชื่อม Google Sheet</div>
+    <div id="demoBar" class="demo-bar hidden">โหมดเดโม — ข้อมูลตัวอย่างเก็บอยู่ในเบราว์เซอร์นี้เท่านั้น · ไปที่ <a href="#/settings/conn">ตั้งค่า → การเชื่อมต่อ</a> เพื่อเชื่อม Google Sheet<a id="dbLive" class="hidden" onclick="X.useLive()" style="margin-left:10px;cursor:pointer;font-weight:600;text-decoration:underline">← กลับไปใช้ระบบจริง</a></div>
     <header class="top">
       <button class="burger" onclick="document.getElementById('side').classList.toggle('open')" aria-label="เมนู"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gsearch" placeholder="ค้นหาลูกค้า: HN, ชื่อ, ชื่อเล่น หรือเบอร์โทร…" autocomplete="off"></div>
@@ -1249,7 +1249,7 @@ const logoSrc = () => { const u = (S.db && setting('logoUrl', '')) || ''; return
 
 /* ---------- state & backend ---------- */
 const S = { db: null, user: null, token: ssGet('skn_tok'), q: '', apDate: today(), trDate: today(), cart: null, pendingAdd: null, ctab: 'tl', stab: 'clinic', rtab: 'rev', lowOnly: false, rFrom: Logic.addDays(today(), -6), rTo: today(), ivFrom: Logic.addDays(today(), -6), ivTo: today() };
-const apiUrl = () => lsGet('skn_api') || API_URL_DEFAULT;
+const apiUrl = () => { const v = lsGet('skn_api'); return v === 'demo' ? '' : (v || API_URL_DEFAULT); };
 const isDemo = () => !apiUrl();
 
 async function call(action, payload) {
@@ -1345,7 +1345,7 @@ function renderShell() {
   $('#nav').innerHTML = NAV.filter(n => isAdmin() || !['reports', 'guide'].includes(n[0])).map(n => typeof n === 'string' ? `<div class="sec">${n}</div>` : `<a href="#/${n[0]}" class="${pg === n[0] ? 'on' : ''}" title="${n[1]}" style="--c1:${n[3]};--c2:${n[4]};--c3:${n[5]}"><span class="ti">${I[n[2]]}</span><span>${n[1]}</span>${n[0] === 'settings' && pend ? `<b class="cnt">${pend}</b>` : ''}</a>`).join('');
   $('#topDate').innerHTML = `<span class="live ${isDemo() ? 'demo' : ''}"><i></i>${isDemo() ? 'เดโม' : 'Live'}</span> ` + I.cal.replace('<svg', '<svg width="18"') + dayTH(today());
   $('#topUser').innerHTML = `${I.user.replace('<svg', '<svg width="18"')}<b style="font-weight:500">${esc(S.user ? S.user.name : '')}</b><span class="chip">${isAdmin() ? 'ผู้ดูแลระบบ' : 'เจ้าหน้าที่'}</span><button class="x" title="ออกจากระบบ" onclick="logout()" style="width:22px">${I.out}</button>`;
-  $('#demoBar').classList.toggle('hidden', !isDemo());
+  $('#demoBar').classList.toggle('hidden', !isDemo()); $('#dbLive').classList.toggle('hidden', !API_URL_DEFAULT);
   renderFooter();
   $('#sideUser').innerHTML = S.user ? `<div class="av">${esc(initials(S.user.name))}</div><div><b style="font-weight:500">${esc(S.user.name)}</b><small>${isAdmin() ? 'ผู้ดูแลระบบ' : esc(S.user.position || 'เจ้าหน้าที่')}</small></div>` : '';
   const logo = $('#brandLogo'); const lu = logoSrc();
@@ -1738,8 +1738,8 @@ V.settings = () => {
   } else {
     body = `<div class="card" style="max-width:860px"><h3>เชื่อมต่อ Google Sheet</h3>
     <p class="mut" style="margin-top:0">วาง URL ของ Web App ที่ได้จากการ Deploy Apps Script (ลงท้ายด้วย <code>/exec</code>) — ข้อมูลทั้งหมดจะเก็บใน Google Sheet ของคลินิก</p>
-    <label class="f">Web App URL</label><input id="apiIn" value="${esc(lsGet('skn_api') || API_URL_DEFAULT)}" placeholder="https://script.google.com/macros/s/xxxxxxxx/exec">
-    <div class="row" style="margin-top:14px"><button class="btn" onclick="X.testApi()">ทดสอบการเชื่อมต่อ</button><button class="btn pri" onclick="X.saveApi()">บันทึกและเชื่อมต่อ</button>${lsGet('skn_api') ? '<button class="btn danger" onclick="X.useDemo()">กลับไปโหมดเดโม</button>' : ''}</div>
+    <label class="f">Web App URL</label><input id="apiIn" value="${esc(apiUrl() || API_URL_DEFAULT)}" placeholder="https://script.google.com/macros/s/xxxxxxxx/exec">
+    <div class="row" style="margin-top:14px"><button class="btn" onclick="X.testApi()">ทดสอบการเชื่อมต่อ</button><button class="btn pri" onclick="X.saveApi()">บันทึกและเชื่อมต่อ</button>${isDemo() ? (API_URL_DEFAULT ? '<button class="btn ok" onclick="X.useLive()">กลับไปใช้ระบบจริง</button>' : '') : '<button class="btn danger" onclick="X.useDemo()">เปิดโหมดเดโม (ข้อมูลจำลอง)</button>'}</div>
     <p class="sm mut">สถานะปัจจุบัน: ${isDemo() ? '<b>โหมดเดโม</b> (ข้อมูลอยู่ในเบราว์เซอร์นี้)' : '<b style="color:var(--ok)">เชื่อม Google Sheet แล้ว</b>'}${API_URL_DEFAULT ? ' · มี URL ตั้งไว้ในโค้ดแล้ว' : ''}</p>
     ${isDemo() ? '<button class="btn sm danger" onclick="X.clearDemo()">ล้างข้อมูลเดโม</button>' : ''}</div>`;
   }
@@ -2004,7 +2004,8 @@ const X = {
     else toast('บันทึกแล้ว เปิดตัวอย่างในแท็บใหม่');
   },
   async clearDemo() { if (await ask('ล้างข้อมูลเดโมและเริ่มใหม่?', '', { danger: true, ok: 'ล้างข้อมูล' })) { lsSet('skn_demo', null); ssSet('skn_demo_tok', null); location.reload(); } },
-  useDemo() { lsSet('skn_api', null); ssSet('skn_tok', null); location.reload(); }
+  useDemo() { lsSet('skn_api', 'demo'); ssSet('skn_tok', null); ssSet('skn_demo_tok', null); location.hash = '#/dashboard'; location.reload(); },
+  useLive() { lsSet('skn_api', null); ssSet('skn_tok', null); ssSet('skn_demo_tok', null); location.hash = '#/dashboard'; location.reload(); }
 };
 
 
@@ -2862,7 +2863,7 @@ const sleep = ms => new Promise(r => { const t = setTimeout(r, ms); L.timers.pus
 function showLogin(msg) {
   $('#app').classList.add('hidden');
   const el = $('#login'); el.classList.remove('hidden');
-  const demoHint = isDemo() ? `<div class="lg-demo"><div class="mut sm">โหมดเดโม · กดเพื่อเข้าดูได้ทันที</div><div class="row" style="gap:8px;justify-content:center"><button type="button" class="btn sm pri" onclick="demoLogin('admin','skn1234')">👑 เข้าแบบแอดมิน (ดูครบทุกเมนู)</button><button type="button" class="btn sm" onclick="demoLogin('nok','123456')">🙋 เข้าแบบพนักงาน</button></div></div>` : `<div class="lg-foot"><a onclick="X.useDemo()">ทดลองโหมดเดโม</a></div>`;
+  const demoHint = isDemo() ? `<div class="lg-demo"><div class="mut sm">โหมดเดโม · กดเพื่อเข้าดูได้ทันที</div><div class="row" style="gap:8px;justify-content:center"><button type="button" class="btn sm pri" onclick="demoLogin('admin','skn1234')">👑 เข้าแบบแอดมิน (ดูครบทุกเมนู)</button><button type="button" class="btn sm" onclick="demoLogin('nok','123456')">🙋 เข้าแบบพนักงาน</button></div>${API_URL_DEFAULT ? '<div class="lg-foot" style="margin-top:8px"><a onclick="X.useLive()">← กลับไปเข้าสู่ระบบจริง</a></div>' : ''}</div>` : `<div class="lg-foot"><a onclick="X.useDemo()">🧪 ทดลองโหมดเดโม (ข้อมูลจำลอง ไม่กระทบข้อมูลจริง)</a></div>`;
   el.innerHTML = `<div class="lg-stage" id="stg">
    <div class="lg-wm">${CLOVER}</div>
    ${[...Array(18)].map(() => `<i class="spark" style="left:${Math.random() * 100}%;bottom:-20px;width:${4 + Math.random() * 7}px;height:${4 + Math.random() * 7}px;animation-duration:${9 + Math.random() * 10}s;animation-delay:${-Math.random() * 15}s"></i>`).join('')}
