@@ -937,13 +937,13 @@ var Logic = (function () {
     Customers: ['id', 'hn', 'name', 'nickname', 'phone', 'gender', 'birthdate', 'address', 'allergy', 'disease', 'skinType', 'source', 'note', 'createdAt'],
     Staff: ['id', 'name', 'role', 'phone', 'active'],
     Rooms: ['id', 'name', 'active'],
-    Services: ['id', 'code', 'name', 'category', 'price', 'duration', 'active', 'commission', 'repeatDays'],
+    Services: ['id', 'code', 'name', 'category', 'price', 'duration', 'active', 'commission', 'repeatDays', 'assistantFee'],
     Courses: ['id', 'name', 'description', 'price', 'validDays', 'items', 'image', 'active'],
     Appointments: ['id', 'date', 'time', 'customerId', 'serviceId', 'staffId', 'roomId', 'status', 'note', 'createdAt', 'duration'],
     Invoices: ['id', 'no', 'datetime', 'customerId', 'subtotal', 'discount', 'total', 'payMethod', 'status', 'staffId', 'note', 'createdBy', 'sellerUser'],
     InvoiceItems: ['id', 'invoiceId', 'type', 'refId', 'name', 'qty', 'price', 'amount'],
     CustomerCourses: ['id', 'customerId', 'courseId', 'name', 'invoiceId', 'purchaseDate', 'expireDate', 'items', 'status'],
-    Treatments: ['id', 'no', 'date', 'time', 'customerId', 'customerCourseId', 'serviceId', 'serviceName', 'staffId', 'roomId', 'area', 'detail', 'result', 'products', 'nextDate', 'photoBefore', 'photoAfter', 'appointmentId', 'createdBy'],
+    Treatments: ['id', 'no', 'date', 'time', 'customerId', 'customerCourseId', 'serviceId', 'serviceName', 'staffId', 'roomId', 'area', 'detail', 'result', 'products', 'nextDate', 'photoBefore', 'photoAfter', 'appointmentId', 'createdBy', 'assistantId'],
     Products: ['id', 'code', 'name', 'category', 'unit', 'reorder', 'sellable', 'price', 'active'],
     Lots: ['id', 'productId', 'lotNo', 'qty', 'expDate', 'receivedDate', 'cost', 'unitCost'],
     Holidays: ['id', 'date', 'name']
@@ -1113,7 +1113,7 @@ var Logic = (function () {
         prods.forEach(function (x) { deduct(db, x.productId, num(x.qty), ch); });
         var tr = {
           id: uid('TR'), no: seqNo(db, 'Treatments', 'no', 'TR-' + beYM(now) + '-', 4), date: p.date || today, time: p.time || hm(now),
-          customerId: c.id, customerCourseId: cc ? cc.id : '', serviceId: svId, serviceName: svName, staffId: p.staffId || '', roomId: p.roomId || '',
+          customerId: c.id, customerCourseId: cc ? cc.id : '', serviceId: svId, serviceName: svName, staffId: p.staffId || '', roomId: p.roomId || '', assistantId: p.assistantId || '',
           area: p.area || '', detail: p.detail || '', result: p.result || '',
           products: JSON.stringify(prods.map(function (x) { var pr = get(db, 'Products', x.productId); return { productId: x.productId, name: pr ? pr.name : '', qty: num(x.qty), unit: pr ? pr.unit : '' }; })),
           nextDate: p.nextDate || '', photoBefore: p.photoBefore || '', photoAfter: p.photoAfter || '', appointmentId: p.appointmentId || '', createdBy: by
@@ -1270,6 +1270,9 @@ var Logic = (function () {
       setS('targetClinic', 380000);
       var s4 = T('save', { table: 'Staff', record: { name: 'พญ.ณัฐริกา งามยิ่ง', role: 'แพทย์', active: '1' } }), s5 = T('save', { table: 'Staff', record: { name: 'คุณเมย์ ใจดี', role: 'บิวตี้เทอราพิสต์', active: '1' } });
       var r4 = T('save', { table: 'Rooms', record: { name: 'ห้องเลเซอร์ 2', active: '1' } });
+      var a1 = T('save', { table: 'Staff', record: { name: 'คุณแพรวา ช่วยดี', role: 'ผู้ช่วยแพทย์', active: '1' } }), a2 = T('save', { table: 'Staff', record: { name: 'คุณนิวัติ ใส่ใจ', role: 'ผู้ช่วยแพทย์', active: '1' } });
+      var AST = [a1 ? a1.id : 'ST3', a2 ? a2.id : 'ST3'], AFEE = { SV1: 80, SV2: 150, SV3: 300, SV4: 200, SV5: 300, SV6: 100 };
+      db.Services.forEach(function (sv) { if (AFEE[sv.id] != null) sv.assistantFee = String(AFEE[sv.id]); });
       var DOC = ['ST1', 'ST2', s4 ? s4.id : 'ST1'], NUR = ['ST3', s5 ? s5.id : 'ST3'], LASR = ['RM2', r4 ? r4.id : 'RM2'];
       T('receive', { productId: 'PD1', lotNo: 'BT2609', qty: 6000, expDate: addDays(today, 540), cost: 90000 });
       T('receive', { productId: 'PD2', lotNo: 'HA2609', qty: 120, expDate: addDays(today, 600), cost: 360000 });
@@ -1322,7 +1325,7 @@ var Logic = (function () {
           for (var u = 0; u < use; u++) {
             var td = addDays(cc.purchaseDate, (u + (cc.courseId ? 0 : 0)) * 21 + 1 + Math.floor(rnd() * 6)); if (td >= today || td > cc.expireDate || (lost.indexOf(cc.customerId) >= 0 && td > addDays(today, -70))) break;
             var sv5 = it.serviceId, doc = ['SV1', 'SV6'].indexOf(sv5) >= 0 ? pick(NUR) : pick(DOC), pr2 = SVP[sv5] || ['', 0];
-            T('treat', { customerId: cc.customerId, customerCourseId: cc.id, serviceId: sv5, staffId: doc, roomId: sv5 === 'SV2' || sv5 === 'SV6' ? pick(LASR) : (sv5 === 'SV1' ? 'RM1' : 'RM3'), date: td, time: pick(HR2), area: SVA[sv5] || '', detail: 'บันทึกตัวอย่าง (เดโม)', result: pick(['ผลดี ไม่มีผลข้างเคียง', 'ผิวกระจ่างใสขึ้น', 'รอยแดงเล็กน้อย หายใน 1 วัน', 'ลูกค้าพึงพอใจมาก']), products: pr2[0] ? [{ productId: pr2[0], qty: pr2[1] }] : [] });
+            T('treat', { customerId: cc.customerId, customerCourseId: cc.id, serviceId: sv5, staffId: doc, assistantId: ['SV1', 'SV6'].indexOf(sv5) >= 0 && rnd() < .6 ? '' : pick(AST), roomId: sv5 === 'SV2' || sv5 === 'SV6' ? pick(LASR) : (sv5 === 'SV1' ? 'RM1' : 'RM3'), date: td, time: pick(HR2), area: SVA[sv5] || '', detail: 'บันทึกตัวอย่าง (เดโม)', result: pick(['ผลดี ไม่มีผลข้างเคียง', 'ผิวกระจ่างใสขึ้น', 'รอยแดงเล็กน้อย หายใน 1 วัน', 'ลูกค้าพึงพอใจมาก']), products: pr2[0] ? [{ productId: pr2[0], qty: pr2[1] }] : [] });
           }
         });
       });
@@ -1686,7 +1689,7 @@ V.customer = () => {
   } else if (tab === 'cc') {
     body = ccs.length ? `<div class="grid g2">${ccs.slice().reverse().map(x => ccBox(x)).join('')}</div>` : empty('ยังไม่มีคอร์ส', I.layers);
   } else if (tab === 'tr') {
-    body = tr.length ? `<div class="tw"><table class="t"><tr><th>วันที่</th><th>เลขที่</th><th>บริการ</th><th>บริเวณ</th><th>ผู้ทำ</th><th>ผลการรักษา</th><th></th></tr>${tr.map(x => `<tr><td>${dTH(x.date)} ${esc(x.time)}</td><td>${esc(x.no)}</td><td>${esc(x.serviceName)} <span class="mut sm">${sessionNo(x)}</span></td><td>${esc(x.area)}</td><td>${esc(nm('Staff', x.staffId))}</td><td class="sm">${esc(x.result)}</td><td><button class="btn sm" onclick="X.trView('${x.id}')">ดู</button></td></tr>`).join('')}</table></div>` : empty('ยังไม่มีบันทึกการรักษา');
+    body = tr.length ? `<div class="tw"><table class="t"><tr><th>วันที่</th><th>เลขที่</th><th>บริการ</th><th>บริเวณ</th><th>ผู้ทำ</th><th>ผลการรักษา</th><th></th></tr>${tr.map(x => `<tr><td>${dTH(x.date)} ${esc(x.time)}</td><td>${esc(x.no)}</td><td>${esc(x.serviceName)} <span class="mut sm">${sessionNo(x)}</span></td><td>${esc(x.area)}</td><td>${esc(nm('Staff', x.staffId))}${x.assistantId ? `<div class="mut sm">ผู้ช่วย: ${esc(nm('Staff', x.assistantId))}</div>` : ''}</td><td class="sm">${esc(x.result)}</td><td><button class="btn sm" onclick="X.trView('${x.id}')">ดู</button></td></tr>`).join('')}</table></div>` : empty('ยังไม่มีบันทึกการรักษา');
   } else if (tab === 'iv') {
     body = inv.length ? `<div class="tw"><table class="t"><tr><th>วันเวลา</th><th>เลขที่</th><th>รายการ</th><th>ชำระโดย</th><th class="num">ยอดสุทธิ</th><th>สถานะ</th><th></th></tr>${inv.map(i => `<tr><td>${dtTH(i.datetime)}</td><td>${esc(i.no)}</td><td class="sm">${S.db.InvoiceItems.filter(x => x.invoiceId === i.id).map(x => esc(x.name)).join(', ')}</td><td>${esc(i.payMethod)}</td><td class="num">${money(i.total)}</td><td>${stBadge(i.status)}</td><td><button class="btn sm" onclick="X.rcView('${i.id}')">ดู</button></td></tr>`).join('')}</table></div>` : empty('ยังไม่มีใบเสร็จ', I.tag);
   } else {
@@ -1712,10 +1715,14 @@ function sessionNo(t) {
   return `(ครั้งที่ ${list.indexOf(t) + 1}/${it ? it.total : '?'})`;
 }
 function photoLinks(t) { return [t.photoBefore ? `<a class="lnk" target="_blank" rel="noopener" href="${esc(t.photoBefore)}">รูปก่อนทำ ↗</a>` : '', t.photoAfter ? `<a class="lnk" target="_blank" rel="noopener" href="${esc(t.photoAfter)}">รูปหลังทำ ↗</a>` : ''].filter(Boolean).join(' · '); }
+function asstOpts(sel) {
+  const st = actives('Staff').slice().sort((a, b) => (/ผู้ช่วย/.test(b.role) ? 1 : 0) - (/ผู้ช่วย/.test(a.role) ? 1 : 0));
+  return `<option value="">- ไม่มีผู้ช่วย -</option>` + st.map(x => `<option value="${esc(x.id)}"${x.id === sel ? ' selected' : ''}>${esc(x.name)}${x.role ? ' · ' + esc(x.role) : ''}</option>`).join('');
+}
 function trCard(t) {
   const pr = Logic.pj(t.products, []), cc = t.customerCourseId ? byId('CustomerCourses', t.customerCourseId) : null;
   return `<div class="ev"><div class="dot">${I.spark}</div><div class="box"><div class="hd"><span class="b gold">การรักษา</span><b>${esc(t.serviceName)}</b><span class="mut sm">${sessionNo(t)}</span><span class="d">${dTH(t.date)} ${esc(t.time)} น. · ${esc(t.no)}</span></div>
-  <div class="bd"><span class="lb">ผู้ทำ:</span> ${esc(nm('Staff', t.staffId))} · <span class="lb">ห้อง:</span> ${esc(nm('Rooms', t.roomId))}${t.area ? ` · <span class="lb">บริเวณ:</span> ${esc(t.area)}` : ''}${cc ? ` · <span class="lb">ตัดจากคอร์ส:</span> ${esc(cc.name)}` : ''}
+  <div class="bd"><span class="lb">แพทย์/ผู้ทำ:</span> ${esc(nm('Staff', t.staffId))}${t.assistantId ? ` · <span class="lb">ผู้ช่วยแพทย์:</span> ${esc(nm('Staff', t.assistantId))}` : (t.roomId ? ` · <span class="lb">ห้อง:</span> ${esc(nm('Rooms', t.roomId))}` : '')}${t.area ? ` · <span class="lb">บริเวณ:</span> ${esc(t.area)}` : ''}${cc ? ` · <span class="lb">ตัดจากคอร์ส:</span> ${esc(cc.name)}` : ''}
   ${t.detail ? `<br><span class="lb">รายละเอียด:</span> ${esc(t.detail)}` : ''}${t.result ? `<br><span class="lb">ผลการรักษา:</span> ${esc(t.result)}` : ''}
   ${pr.length ? `<br><span class="lb">ยา/ผลิตภัณฑ์ที่ใช้:</span> ${pr.map(p => esc(p.name) + ' ' + nfmt(p.qty) + ' ' + esc(p.unit)).join(', ')}` : ''}${photoLinks(t) ? '<br>' + photoLinks(t) : ''}</div></div></div>`;
 }
@@ -1808,7 +1815,7 @@ V.treatments = () => {
   return `<div class="ph"><div><h1>บันทึกการรักษา</h1><div class="sub">เริ่มบันทึกจากหน้าประวัติลูกค้า หรือจากนัดหมายที่เช็กอินแล้ว · ${dayTH(d)}</div></div>
    <div class="row">${tdField('', d, "S.trDate=this.value||today();render()", 'inline')}<button class="btn pri" onclick="X.trForm({})">${I.plus} บันทึกการรักษา</button></div></div>
   <div class="card">${list.length ? `<div class="tw"><table class="t"><tr><th>เวลา</th><th>เลขที่</th><th>ลูกค้า</th><th>บริการ</th><th>ผู้ทำ</th><th>สถานะ</th><th></th></tr>
-  ${list.map(x => `<tr><td>${esc(x.time)}</td><td>${esc(x.no)}</td><td><a class="lnk" href="#/customer/${x.customerId}">${esc(nm('Customers', x.customerId))}</a></td><td>${esc(x.serviceName)} <span class="mut sm">${sessionNo(x)}</span></td><td>${esc(nm('Staff', x.staffId))}</td><td><span class="b ok">บันทึกแล้ว</span></td><td><button class="btn sm" onclick="X.trView('${x.id}')">ดู</button></td></tr>`).join('')}</table></div>` : empty('ไม่มีบันทึกการรักษาในวันนี้')}</div>`;
+  ${list.map(x => `<tr><td>${esc(x.time)}</td><td>${esc(x.no)}</td><td><a class="lnk" href="#/customer/${x.customerId}">${esc(nm('Customers', x.customerId))}</a></td><td>${esc(x.serviceName)} <span class="mut sm">${sessionNo(x)}</span></td><td>${esc(nm('Staff', x.staffId))}${x.assistantId ? `<div class="mut sm">ผู้ช่วย: ${esc(nm('Staff', x.assistantId))}</div>` : ''}</td><td><span class="b ok">บันทึกแล้ว</span></td><td><button class="btn sm" onclick="X.trView('${x.id}')">ดู</button></td></tr>`).join('')}</table></div>` : empty('ไม่มีบันทึกการรักษาในวันนี้')}</div>`;
 };
 
 /* ---------- inventory ---------- */
@@ -1872,7 +1879,7 @@ V.settings = () => {
     <div class="full"><button type="button" class="btn" onclick="X.previewLogin()">👁️ ดูตัวอย่างหน้าเข้าระบบ</button></div></div>
     <button class="btn pri" style="margin-top:16px" onclick="X.saveClinic(this)" ${isAdmin() ? '' : 'disabled'}>บันทึก</button>${isAdmin() ? '' : '<span class="mut sm"> เฉพาะผู้ดูแลระบบ</span>'}</div>`;
   } else if (tab === 'svc') {
-    body = cfgTable('Services', [['code', 'รหัส'], ['name', 'ชื่อบริการ / หัตถการ'], ['category', 'หมวดหมู่'], ['price', 'ราคา', 'num'], ['duration', 'เวลา (นาที)', 'num'], ['commission', 'ค่ามือ', 'num'], ['repeatDays', 'รอบทำซ้ำ (วัน)', 'num']]);
+    body = cfgTable('Services', [['code', 'รหัส'], ['name', 'ชื่อบริการ / หัตถการ'], ['category', 'หมวดหมู่'], ['price', 'ราคา', 'num'], ['duration', 'เวลา (นาที)', 'num'], ['commission', 'ค่ามือแพทย์', 'num'], ['assistantFee', 'ค่ามือผู้ช่วย', 'num'], ['repeatDays', 'รอบทำซ้ำ (วัน)', 'num']]);
   } else if (tab === 'staff') {
     body = cfgTable('Staff', [['name', 'ชื่อ'], ['role', 'ตำแหน่ง'], ['phone', 'เบอร์โทร']]);
   } else if (tab === 'room') {
@@ -1917,8 +1924,8 @@ function cfgTable(t, cols) {
   ${rows.map(r => `<tr>${cols.map(c => `<td class="${c[2] || ''}">${c[0] === 'price' ? money(r[c[0]]) : esc(r[c[0]])}</td>`).join('')}<td style="white-space:nowrap">${isAdmin() ? `<button class="btn sm" onclick="X.cfgForm('${t}','${r.id}')">${I.edit}</button> <button class="btn sm danger" onclick="X.cfgDel('${t}','${r.id}')">ปิดใช้</button>` : ''}</td></tr>`).join('')}</table></div>` : empty('ยังไม่มีข้อมูล')}</div>`;
 }
 const CFG = {
-  Services: r => F('รหัส', 'code', r.code) + F('ชื่อบริการ / หัตถการ', 'name', r.name, 'text', 'required') + F('หมวดหมู่', 'category', r.category, 'select:' + optList(['ทรีตเมนต์หน้า', 'เลเซอร์', 'ยกกระชับ', 'โบท็อกซ์', 'ฟิลเลอร์', 'ร้อยไหม', 'ผิวกาย', 'อื่นๆ'], r.category)) + F('ราคา (บาท)', 'price', r.price, 'number') + F('เวลาโดยประมาณ (นาที)', 'duration', r.duration, 'number') + F('ค่ามือแพทย์/ผู้ทำ ต่อครั้ง (บาท)', 'commission', r.commission, 'number') + F('รอบทำซ้ำ (วัน) — ใช้เตือนโทรตาม', 'repeatDays', r.repeatDays, 'number'),
-  Staff: r => F('ชื่อ - นามสกุล', 'name', r.name, 'text', 'required') + F('ตำแหน่ง', 'role', r.role, 'select:' + optList(['แพทย์', 'พยาบาล', 'ผู้ช่วย', 'พนักงานขาย', 'อื่นๆ'], r.role)) + F('เบอร์โทร', 'phone', r.phone),
+  Services: r => F('รหัส', 'code', r.code) + F('ชื่อบริการ / หัตถการ', 'name', r.name, 'text', 'required') + F('หมวดหมู่', 'category', r.category, 'select:' + optList(['ทรีตเมนต์หน้า', 'เลเซอร์', 'ยกกระชับ', 'โบท็อกซ์', 'ฟิลเลอร์', 'ร้อยไหม', 'ผิวกาย', 'อื่นๆ'], r.category)) + F('ราคา (บาท)', 'price', r.price, 'number') + F('เวลาโดยประมาณ (นาที)', 'duration', r.duration, 'number') + F('ค่ามือแพทย์/ผู้ทำ ต่อครั้ง (บาท)', 'commission', r.commission, 'number') + F('ค่ามือผู้ช่วยแพทย์ ต่อครั้ง (บาท)', 'assistantFee', r.assistantFee, 'number') + F('รอบทำซ้ำ (วัน) — ใช้เตือนโทรตาม', 'repeatDays', r.repeatDays, 'number'),
+  Staff: r => F('ชื่อ - นามสกุล', 'name', r.name, 'text', 'required') + F('ตำแหน่ง', 'role', r.role, 'select:' + optList(['แพทย์', 'ผู้ช่วยแพทย์', 'พยาบาล', 'บิวตี้เทอราพิสต์', 'ผู้ช่วย', 'พนักงานขาย', 'อื่นๆ'], r.role)) + F('เบอร์โทร', 'phone', r.phone),
   Rooms: r => F('ชื่อห้อง', 'name', r.name, 'text', 'required full'),
   Holidays: r => F('วันที่', 'date', r.date, 'date') + F('ชื่อวันหยุด', 'name', r.name, 'text', 'required')
 };
@@ -2003,7 +2010,7 @@ const X = {
       <div class="full"><label class="f">ใช้บริการจาก <span class="req">*</span></label><select name="src" id="trSrcSel" onchange="X.trSvcToggle()"></select></div>
       <div class="full hidden" id="trSvcBox">${F('บริการ (ไม่ตัดคอร์ส)', 'serviceId', '', 'select:' + opts(actives('Services'), ap ? ap.serviceId : '', '- เลือกบริการ -'))}</div>
       ${F('วันที่', 'date', today(), 'date')}${F('เวลา', 'time', ap ? ap.time : Logic.hm(now), 'timesel')}
-      ${F('ผู้ทำ', 'staffId', '', 'select:' + opts(actives('Staff'), ap ? ap.staffId : '', '- เลือก -'))}${F('ห้อง', 'roomId', '', 'select:' + opts(actives('Rooms'), ap ? ap.roomId : '', '- เลือก -'))}
+      ${F('แพทย์ / ผู้ทำ', 'staffId', '', 'select:' + opts(actives('Staff'), ap ? ap.staffId : '', '- เลือก -'))}<div><label class="f">ผู้ช่วยแพทย์ <span class="mut sm">(คิดค่าหัตถการผู้ช่วย)</span></label><select name="assistantId" id="trAsst" onchange="X.trFeeHint()">${asstOpts('')}</select><div class="mut sm" id="trFee" style="margin-top:4px"></div></div>
       ${F('บริเวณที่ทำ', 'area', '', 'text', 'full placeholder="เช่น ใบหน้า, กรอบหน้า, รักแร้"')}
       ${F('รายละเอียดการรักษา / พารามิเตอร์', 'detail', '', 'textarea', 'full placeholder="เช่น ค่าพลังงาน, จำนวนช็อต, ยูนิต, เทคนิคที่ใช้"')}
       ${F('ผลการรักษา / คำแนะนำหลังทำ', 'result', '', 'textarea', 'full')}
@@ -2011,14 +2018,14 @@ const X = {
       <div><label class="f">รูปก่อนทำ</label>${coverBox('phB', 'photoBefore', '', 'อัปโหลดรูปก่อนทำ')}</div><div><label class="f">รูปหลังทำ</label>${coverBox('phA', 'photoAfter', '', 'อัปโหลดรูปหลังทำ')}</div>
       ${F('นัดครั้งถัดไป (ถ้ามี)', 'nextDate', '', 'date')}${F('เวลานัดครั้งถัดไป', 'nextTime', '10:00', 'timesel')}</div>`, {
       wide: true, ok: 'บันทึกการรักษา', noFocus: !!c,
-      after: () => { X.trSrc(o.ccId, ap ? ap.serviceId : ''); },
+      after: () => { X.trSrc(o.ccId, ap ? ap.serviceId : ''); const fm = $('#trSrcSel') && $('#trSrcSel').closest('form, .md, .modal'); (fm || document).addEventListener('change', e => { if (e.target.name === 'src' || e.target.name === 'serviceId') X.trFeeHint(); }); X.trFeeHint(); },
       onOk: async f => {
         const cu = resolveCust(f.cust); if (!cu) throw new Error('กรุณาเลือกลูกค้าจากรายการ');
         let ccId = '', svc = f.serviceId;
         if (f.src && f.src !== '_single') { [ccId, svc] = f.src.split('|'); }
         if (!f.src) throw new Error('กรุณาเลือกบริการ');
         const products = $$('#prows .sr').map(r => ({ productId: r.querySelector('select').value, qty: r.querySelector('input').value })).filter(x => x.productId && N(x.qty) > 0);
-        const r = await act('treat', { customerId: cu.id, customerCourseId: ccId, serviceId: svc, staffId: f.staffId, roomId: f.roomId, date: f.date, time: f.time, area: f.area, detail: f.detail, result: f.result, products, photoBefore: f.photoBefore, photoAfter: f.photoAfter, nextDate: f.nextDate, nextTime: f.nextTime, appointmentId: o.appointmentId || '' }, 'บันทึกการรักษาเรียบร้อย');
+        const r = await act('treat', { customerId: cu.id, customerCourseId: ccId, serviceId: svc, staffId: f.staffId, assistantId: f.assistantId, roomId: ap ? ap.roomId : '', date: f.date, time: f.time, area: f.area, detail: f.detail, result: f.result, products, photoBefore: f.photoBefore, photoAfter: f.photoAfter, nextDate: f.nextDate, nextTime: f.nextTime, appointmentId: o.appointmentId || '' }, 'บันทึกการรักษาเรียบร้อย');
         if (S.page !== 'customer') go('#/customer/' + cu.id);
         return r;
       }
@@ -2039,6 +2046,14 @@ const X = {
   },
   trSvcToggle() { const s = $('#trSrcSel'); $('#trSvcBox').classList.toggle('hidden', !s || s.value !== '_single'); },
   addPRow() { const d = document.createElement('div'); d.className = 'sr'; d.innerHTML = `<select><option value="">- เลือก -</option>${X._prodOpts}</select><input type="number" min="0" step="any" placeholder="จำนวน"><button type="button" class="x" onclick="this.parentNode.remove()">×</button>`; $('#prows').append(d); },
+  trFeeHint() {
+    const el = $('#trFee'); if (!el) return;
+    const src = ($('#trSrcSel') || {}).value || '', sv = src && src !== '_single' ? src.split('|')[1] : ((document.querySelector('[name=serviceId]') || {}).value || '');
+    const svc = byId('Services', sv), a = ($('#trAsst') || {}).value;
+    if (!svc) { el.textContent = ''; return; }
+    const fee = N(svc.assistantFee), doc = N(svc.commission);
+    el.innerHTML = `ค่ามือแพทย์ ${baht(doc)} · ค่ามือผู้ช่วย ${fee ? baht(fee) : '<span class="red">ยังไม่ได้ตั้ง</span>'} ต่อครั้ง${!a && fee ? ' · <span class="red">ยังไม่ได้เลือกผู้ช่วย</span>' : ''}${isAdmin() && !fee ? ' · <a class="lnk" onclick="closeModal();S.stab=\'svc\';go(\'#/settings\')">ตั้งค่า</a>' : ''}`;
+  },
   trView(id) {
     const t = byId('Treatments', id), c = byId('Customers', t.customerId) || {};
     modal('บันทึกการรักษา ' + t.no, `<div class="row" style="margin-bottom:10px"><div class="av">${esc(initials(c.name))}</div><div><a class="lnk" href="#/customer/${c.id}" onclick="closeModal()">${esc(c.name)}</a><div class="mut sm">${esc(c.hn)}</div></div></div>${c.allergy ? `<div class="allergy" style="margin:0 0 12px">${I.warn}<div><b>ประวัติแพ้:</b> ${esc(c.allergy)}</div></div>` : ''}<div class="tl" style="padding-left:0"><style>#mbody .ev .dot{display:none}</style>${trCard(t)}</div><div class="mut sm">บันทึกโดย ${esc(t.createdBy || '-')}</div>`, { wide: true });
@@ -2720,15 +2735,17 @@ function profit(ym) {
     const cc = x.customerCourseId && byId('CustomerCourses', x.customerCourseId);
     const rev = cc ? ccUnitValue(cc) : N(sv.price);
     const cost = Logic.pj(x.products, []).reduce((s, p) => s + N(p.qty) * unitCostOf(p.productId), 0);
-    const fee = N(sv.commission);
+    const fee = N(sv.commission) + (x.assistantId ? N(sv.assistantFee) : 0);
     const g = by[k] = by[k] || { k, n: 0, rev: 0, cost: 0, fee: 0 }; g.n++; g.rev += rev; g.cost += cost; g.fee += fee;
   });
   return Object.values(by).map(g => Object.assign(g, { prof: g.rev - g.cost - g.fee })).sort((a, b) => b.prof - a.prof);
 }
 function commissions(ym) {
   const pct = N(setting('salesCommPct', '3')), d = ssData(ym, 'all', '', '');
-  const doc = {}; S.db.Treatments.filter(x => x.date.slice(0, 7) === ym).forEach(x => { const k = x.staffId || '-'; const f = N((byId('Services', x.serviceId) || {}).commission); doc[k] = doc[k] || { n: 0, fee: 0 }; doc[k].n++; doc[k].fee += f; });
-  return { pct, sales: d.rank.map(g => ({ name: g.name, k: g.k, total: g.total, comm: g.total * pct / 100 })), doctors: Object.entries(doc).map(([k, v]) => ({ name: nm('Staff', k), n: v.n, fee: v.fee })).sort((a, b) => b.fee - a.fee) };
+  const doc = {}, ast = {}; S.db.Treatments.filter(x => x.date.slice(0, 7) === ym).forEach(x => { const sv = byId('Services', x.serviceId) || {}, k = x.staffId || '-'; doc[k] = doc[k] || { n: 0, fee: 0 }; doc[k].n++; doc[k].fee += N(sv.commission);
+    if (x.assistantId) { const a = x.assistantId; ast[a] = ast[a] || { n: 0, fee: 0 }; ast[a].n++; ast[a].fee += N(sv.assistantFee); } });
+  const L = m => Object.entries(m).map(([k, v]) => ({ name: nm('Staff', k), n: v.n, fee: v.fee })).sort((a, b) => b.fee - a.fee);
+  return { pct, sales: d.rank.map(g => ({ name: g.name, k: g.k, total: g.total, comm: g.total * pct / 100 })), doctors: L(doc), assistants: L(ast) };
 }
 const targetOf = k => N(setting(k ? 'target_' + k : 'targetClinic', k ? '' : '300000'));
 /* ---------- วงแหวนเป้าหมาย 3D ---------- */
@@ -2820,14 +2837,17 @@ function insFin() {
       <div class="rings">${ring(ssData(ym, 'all', '', '').total, targetOf(''), 'ทั้งคลินิก', '#f7b733', '#e0a91c', 'c0')}
       ${users.map((u, i) => ring(ssData(ym, 'all', u.username, '').total, targetOf(u.username), u.name, C3_COLORS[i % 12], c3shade(C3_COLORS[i % 12], -.25), 'u' + i) + `<button class="btn sm ring-set" onclick="X.setTarget('${esc(u.username)}')">ตั้งเป้า ${esc(u.name)}</button>`).join('')}</div></div></div>
   <div class="card dcard" style="--k:#20c3a6;margin-bottom:18px"><h3>ต้นทุน & กำไรต่อบริการ · ${ymTH(ym)}</h3><div id="cProf"></div>
-    ${pr.length ? `<div class="tw"><table class="t"><tr><th>บริการ</th><th class="num">ครั้ง</th><th class="num">รายได้</th><th class="num">ต้นทุนยา</th><th class="num">ค่ามือ</th><th class="num">กำไร</th><th class="num">กำไร %</th></tr>
+    ${pr.length ? `<div class="tw"><table class="t"><tr><th>บริการ</th><th class="num">ครั้ง</th><th class="num">รายได้</th><th class="num">ต้นทุนยา</th><th class="num">ค่ามือแพทย์+ผู้ช่วย</th><th class="num">กำไร</th><th class="num">กำไร %</th></tr>
     ${pr.map(g => `<tr><td>${esc(g.k)}</td><td class="num">${g.n}</td><td class="num">${money(g.rev)}</td><td class="num">${money(g.cost)}</td><td class="num">${money(g.fee)}</td><td class="num ${g.prof < 0 ? 'red' : ''}"><b>${money(g.prof)}</b></td><td class="num"><span class="b ${g.rev && g.prof / g.rev > .5 ? 'ok' : g.prof < 0 ? 'bad' : 'warn'}">${g.rev ? (g.prof / g.rev * 100).toFixed(0) : 0}%</span></td></tr>`).join('')}
     <tfoot><tr><td>รวม</td><td class="num">${pr.reduce((s, g) => s + g.n, 0)}</td><td class="num">${money(pr.reduce((s, g) => s + g.rev, 0))}</td><td class="num">${money(pr.reduce((s, g) => s + g.cost, 0))}</td><td class="num">${money(pr.reduce((s, g) => s + g.fee, 0))}</td><td class="num">${money(pr.reduce((s, g) => s + g.prof, 0))}</td><td></td></tr></tfoot></table></div>` : empty('ยังไม่มีการรักษาในเดือนนี้')}
     <p class="mut sm">รายได้ต่อครั้ง = ราคาคอร์สที่ลูกค้าจ่าย ÷ จำนวนครั้ง · ต้นทุนยา = จำนวนที่ใช้ × ต้นทุนต่อหน่วยของล็อต · ค่ามือตั้งได้ที่ ตั้งค่า → บริการ / หัตถการ</p></div>
   <div class="grid g2"><div class="card dcard" style="--k:#3aa0ff"><h3>ค่าคอมพนักงานขาย (${cm.pct}% ของยอดขาย) <button class="btn sm" style="margin-left:auto" onclick="X.setComm()">ปรับ %</button></h3>
       ${cm.sales.length ? `<table class="t"><tr><th>พนักงาน</th><th class="num">ยอดขาย</th><th class="num">ค่าคอม</th></tr>${cm.sales.map(s => `<tr><td>${esc(s.name)}</td><td class="num">${money(s.total)}</td><td class="num"><b>${money(s.comm)}</b></td></tr>`).join('')}<tfoot><tr><td>รวม</td><td class="num">${money(cm.sales.reduce((a, s) => a + s.total, 0))}</td><td class="num">${money(cm.sales.reduce((a, s) => a + s.comm, 0))}</td></tr></tfoot></table>` : empty('ไม่มียอดขาย')}</div>
     <div class="card dcard" style="--k:#f2557a"><h3>ค่ามือแพทย์ / ผู้ทำ</h3>
-      ${cm.doctors.length ? `<table class="t"><tr><th>แพทย์/ผู้ทำ</th><th class="num">จำนวนครั้ง</th><th class="num">ค่ามือ</th></tr>${cm.doctors.map(s => `<tr><td>${esc(s.name)}</td><td class="num">${s.n}</td><td class="num"><b>${money(s.fee)}</b></td></tr>`).join('')}<tfoot><tr><td>รวม</td><td class="num">${cm.doctors.reduce((a, s) => a + s.n, 0)}</td><td class="num">${money(cm.doctors.reduce((a, s) => a + s.fee, 0))}</td></tr></tfoot></table>` : empty('ไม่มีการรักษา')}</div></div>`;
+      ${cm.doctors.length ? `<table class="t"><tr><th>แพทย์/ผู้ทำ</th><th class="num">จำนวนครั้ง</th><th class="num">ค่ามือ</th></tr>${cm.doctors.map(s => `<tr><td>${esc(s.name)}</td><td class="num">${s.n}</td><td class="num"><b>${money(s.fee)}</b></td></tr>`).join('')}<tfoot><tr><td>รวม</td><td class="num">${cm.doctors.reduce((a, s) => a + s.n, 0)}</td><td class="num">${money(cm.doctors.reduce((a, s) => a + s.fee, 0))}</td></tr></tfoot></table>` : empty('ไม่มีการรักษา')}</div></div>
+  <div class="card dcard" style="--k:#20c3a6;margin-top:18px"><h3>ค่าหัตถการผู้ช่วยแพทย์ · ${ymTH(ym)}</h3>
+    ${cm.assistants.length ? `<table class="t"><tr><th>ผู้ช่วยแพทย์</th><th class="num">จำนวนครั้ง</th><th class="num">ค่าหัตถการ</th></tr>${cm.assistants.map(s => `<tr><td>${esc(s.name)}</td><td class="num">${s.n}</td><td class="num"><b>${money(s.fee)}</b></td></tr>`).join('')}<tfoot><tr><td>รวม</td><td class="num">${cm.assistants.reduce((a, s) => a + s.n, 0)}</td><td class="num">${money(cm.assistants.reduce((a, s) => a + s.fee, 0))}</td></tr></tfoot></table>` : empty('ยังไม่มีการบันทึกผู้ช่วยแพทย์ในเดือนนี้')}
+    <p class="mut sm" style="margin:8px 0 0">คิดจาก "ค่ามือผู้ช่วยแพทย์ ต่อครั้ง" ที่ตั้งในแต่ละบริการ (ตั้งค่า → บริการ / หัตถการ) × จำนวนครั้งที่ถูกเลือกเป็นผู้ช่วยในบันทึกการรักษา</p></div>`;
 }
 function insGal() {
   const list = S.db.Treatments.filter(t => t.photoBefore || t.photoAfter).sort((a, b) => b.date < a.date ? -1 : 1).slice(0, 24);
@@ -2993,9 +3013,9 @@ NAV.push(['guide', 'คู่มือ & คุณสมบัติ', 'book', '
 const GUIDE = [
   { id: 'start', ic: 'star', c: '#f7b733', t: 'เริ่มต้นใช้งานวันแรก (Checklist)', sum: 'ทำตาม 8 ขั้นนี้ครั้งเดียว ระบบพร้อมใช้ทั้งคลินิก', steps: [
     ['ใส่ข้อมูลคลินิก', 'ตั้งค่า → ข้อมูลคลินิก: ชื่อคลินิก ที่อยู่ เบอร์โทร เลขผู้เสียภาษี (ขึ้นในใบเสร็จ) LINE Facebook เวลาทำการ ลิงก์ Google Maps → ข้อมูลเหล่านี้จะแสดงที่ฟุตเตอร์ทุกหน้าและในใบเสร็จ', 'settings', 'clinic'],
-    ['เพิ่มแพทย์ / ผู้ทำหัตถการ', 'ตั้งค่า → แพทย์ / ผู้ทำ → ปุ่ม “เพิ่ม” ใส่ชื่อ ตำแหน่ง เบอร์โทร สีประจำตัว (ใช้ในปฏิทินนัด)', 'settings', 'staff'],
+    ['เพิ่มแพทย์ / ผู้ช่วยแพทย์', 'ตั้งค่า → แพทย์ / ผู้ทำ → ปุ่ม “เพิ่ม” ใส่ชื่อ ตำแหน่ง (เลือก “ผู้ช่วยแพทย์” สำหรับผู้ช่วย) และเบอร์โทร', 'settings', 'staff'],
     ['เพิ่มห้องหัตถการ', 'ตั้งค่า → ห้อง → เพิ่มห้อง ระบบจะใช้กันการจองห้องซ้อนเวลา และคำนวณอัตราการใช้ห้อง', 'settings', 'room'],
-    ['สร้างรายการบริการ / หัตถการ', 'ตั้งค่า → บริการ / หัตถการ: ใส่ราคา เวลาโดยประมาณ (นาที) ค่ามือแพทย์ต่อครั้ง และ “รอบทำซ้ำ (วัน)” เช่น Botox 120 วัน ระบบจะเตือนให้โทรตามเมื่อถึงรอบ', 'settings', 'svc'],
+    ['สร้างรายการบริการ / หัตถการ', 'ตั้งค่า → บริการ / หัตถการ: ใส่ราคา เวลาโดยประมาณ (นาที) ค่ามือแพทย์ต่อครั้ง ค่ามือผู้ช่วยแพทย์ต่อครั้ง และ “รอบทำซ้ำ (วัน)” เช่น Botox 120 วัน ระบบจะเตือนให้โทรตามเมื่อถึงรอบ', 'settings', 'svc'],
     ['สร้างคอร์ส + อัปโหลดรูปปก', 'เมนูคอร์สความงาม → สร้างคอร์ส: เลือกบริการที่อยู่ในคอร์ส จำนวนครั้ง ราคา อายุคอร์ส (วัน) → กดที่กรอบรูปบนการ์ดเพื่ออัปโหลดรูปปก', 'courses'],
     ['รับยา / สินค้าเข้าคลัง', 'เมนูคลังยา / สินค้า → รับเข้า: ใส่ล็อต วันหมดอายุ จำนวน และต้นทุนรวม → ระบบคิดต้นทุนต่อหน่วยให้อัตโนมัติ (ใช้คำนวณกำไรต่อบริการ)', 'inventory'],
     ['ตั้งเป้ายอดขาย & ค่าคอม', 'ภาพรวมคลินิก → แท็บการเงิน → ตั้งเป้าคลินิกและเป้ารายพนักงาน, ปรับ % ค่าคอมพนักงานขาย', 'dashboard'],
@@ -3032,7 +3052,7 @@ const GUIDE = [
     'ขายสินค้า ระบบตัดสต็อกแบบ FEFO (ล็อตที่หมดอายุก่อนออกก่อน)'], go: 'sales' },
   { id: 'tr', ic: 'spark', c: '#c06cf0', t: 'บันทึกการรักษา + รูป Before/After', sum: 'บันทึกหัตถการ ตัดคอร์ส ตัดยา และแนบรูปก่อน-หลัง', how: [
     'ปุ่ม “บันทึกการรักษา” → เลือกลูกค้า → ใช้คอร์สที่มี (ตัดครั้งอัตโนมัติ) หรือบริการครั้งเดียว',
-    'ใส่ยา/สินค้าที่ใช้ → ระบบตัดสต็อกและคิดต้นทุนยาให้',
+    'เลือก “แพทย์ / ผู้ทำ” และ “ผู้ช่วยแพทย์” → ระบบแสดงค่ามือแพทย์และค่ามือผู้ช่วยของบริการนั้นให้เห็นทันที และนำไปรวมในรายงานค่าหัตถการผู้ช่วยแพทย์ (ภาพรวม → การเงิน)', 'ใส่ยา/สินค้าที่ใช้ → ระบบตัดสต็อกและคิดต้นทุนยาให้',
     'กดกรอบ “อัปโหลดรูปก่อนทำ / หลังทำ” → เลือกรูปจากมือถือหรือคอมได้ทันที รูปไปอยู่ในคลัง Before/After'], tip: '🔒 ใช้รูปเผยแพร่เฉพาะเคสที่ลูกค้ายินยอมเป็นลายลักษณ์อักษร (PDPA)', go: 'treatments' },
   { id: 'inv', ic: 'box', c: '#20c3a6', t: 'คลังยา / สินค้า', sum: 'ติดตามสต็อกแบบล็อต วันหมดอายุ ต้นทุน และแจ้งเตือนใกล้หมด', how: [
     'รับเข้า: ใส่ล็อต วันหมดอายุ จำนวน ต้นทุนรวม → ต้นทุนต่อหน่วยคำนวณให้',
@@ -3476,7 +3496,7 @@ $('#gsearch').addEventListener('keydown', e => {
 (async function init() {
   if (isDemo()) {
     let d = null; try { d = JSON.parse(lsGet('skn_demo') || 'null'); } catch (e) { }
-    if (!d || !d.Customers || lsGet('skn_demo_v') !== '8') { d = {}; Logic.seed(d, true); lsSet('skn_demo_v', '8'); }
+    if (!d || !d.Customers || lsGet('skn_demo_v') !== '9') { d = {}; Logic.seed(d, true); lsSet('skn_demo_v', '9'); }
     if (!d.Users) d.Users = [
       { username: 'admin', hash: await sha('skn1234'), name: 'ผู้ดูแลระบบ', position: 'ผู้จัดการคลินิก', phone: '', role: 'admin', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
       { username: 'nok', hash: await sha('123456'), name: 'นกน้อย ใจงาม', position: 'พนักงานขาย', phone: '0822222222', role: 'staff', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
