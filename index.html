@@ -901,6 +901,11 @@ body.cur-idle,body.cur-idle *{cursor:none!important}
 .trend-kpi>div{--k:#7c6cf2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Cpath d='M0 160 C80 120 150 190 240 150 S350 95 400 125 L400 200 L0 200Z' fill='white' fill-opacity='.55'/%3E%3Cpath d='M0 120 C90 80 170 150 260 105 S360 60 400 80' fill='none' stroke='white' stroke-opacity='.75' stroke-width='2'/%3E%3Cpath d='M0 135 C90 95 170 165 260 120 S360 75 400 95' fill='none' stroke='white' stroke-opacity='.5' stroke-width='1.4'/%3E%3Cpath d='M0 100 C100 70 180 130 270 88 S365 48 400 62' fill='none' stroke='white' stroke-opacity='.35' stroke-width='1'/%3E%3C/svg%3E") right bottom/100% 70% no-repeat,linear-gradient(105deg,#fff 0%,#fff 35%,color-mix(in srgb,var(--k) 18%,#fff) 100%)!important;border-color:color-mix(in srgb,var(--k) 25%,#fff)!important}
 .trend-kpi>div:nth-child(2){--k:#20c3a6}.trend-kpi>div:nth-child(3){--k:#f7b733}
 
+/* ===== บัญชีกลางร้าน ===== */
+.b.info{background:linear-gradient(180deg,#e8f3ff,#d4e8fb);color:#2f5f8a;border:1px solid #bcd8f3}
+.shop-pick{padding:12px;border-radius:14px;background:linear-gradient(160deg,#eef6ff,#fff);border:1px dashed #9cc4ee}
+.shop-pick select{border-color:#9cc4ee}
+
 </style>
 </head>
 <body>
@@ -1062,7 +1067,7 @@ var Logic = (function () {
         c = get(db, 'Customers', p.customerId); if (!c) throw new Error('กรุณาเลือกลูกค้า');
         var items = p.items || []; if (!items.length) throw new Error('ยังไม่มีรายการในบิล');
         var dt = p.date || today;
-        inv = { id: uid('IV'), no: seqNo(db, 'Invoices', 'no', 'INV-' + beYM(now) + '-', 4), datetime: dt + ' ' + hm(now), customerId: c.id, subtotal: '0', discount: String(num(p.discount)), total: '0', payMethod: p.payMethod || 'เงินสด', status: 'ชำระแล้ว', staffId: p.staffId || '', note: p.note || '', createdBy: by, sellerUser: (user && user.role === 'admin' && p.sellerUser) ? p.sellerUser : ((user && user.username) || '') };
+        inv = { id: uid('IV'), no: seqNo(db, 'Invoices', 'no', 'INV-' + beYM(now) + '-', 4), datetime: dt + ' ' + hm(now), customerId: c.id, subtotal: '0', discount: String(num(p.discount)), total: '0', payMethod: p.payMethod || 'เงินสด', status: 'ชำระแล้ว', staffId: p.staffId || '', note: p.note || '', createdBy: by, sellerUser: (user && (user.role === 'admin' || user.role === 'shop') && p.sellerUser) ? p.sellerUser : ((user && user.username) || '') };
         var sub = 0, oneDays = num(setting(db, 'oneTimeDays', '90')) || 90;
         items.forEach(function (it) {
           var qty = Math.max(1, num(it.qty)), price = num(it.price), amt = qty * price, name = '', ref = it.refId || '';
@@ -1460,6 +1465,8 @@ const ccItems = cc => Logic.pj(cc.items, []);
 const ccRemain = cc => ccItems(cc).reduce((s, i) => s + N(i.total) - N(i.used), 0);
 const ccTotal = cc => ccItems(cc).reduce((s, i) => s + N(i.total), 0);
 const isAdmin = () => S.user && S.user.role === 'admin';
+const isShop = () => S.user && S.user.role === 'shop'; // บัญชีกลางร้าน: ลงข้อมูลแทนพนักงานคนอื่นได้
+const ROLE_B = r => r === 'admin' ? '<span class="b gold">แอดมิน</span>' : r === 'shop' ? '<span class="b info">บัญชีกลางร้าน</span>' : '<span class="b mute">ผู้ใช้</span>';
 const pendingUsers = () => isAdmin() ? (S.db.Users || []).filter(u => u.status === 'รออนุมัติ') : [];
 const opts = (rows, sel, empty) => (empty != null ? `<option value="">${esc(empty)}</option>` : '') + rows.map(r => `<option value="${esc(r.id)}"${r.id === sel ? ' selected' : ''}>${esc(r.name)}</option>`).join('');
 const optList = (arr, sel) => arr.map(v => `<option${v === sel ? ' selected' : ''}>${esc(v)}</option>`).join('');
@@ -1515,9 +1522,9 @@ const ALIAS = { customer: 'customers' };
 function renderShell() {
   const pg = ALIAS[S.page] || S.page;
   const pend = pendingUsers().length;
-  $('#nav').innerHTML = NAV.filter(n => isAdmin() || !['reports', 'guide'].includes(n[0])).map(n => typeof n === 'string' ? `<div class="sec">${n}</div>` : `<a href="#/${n[0]}" class="${pg === n[0] ? 'on' : ''}" title="${n[1]}" style="--c1:${n[3]};--c2:${n[4]};--c3:${n[5]}"><span class="ti">${I[n[2]]}</span><span>${n[1]}</span>${n[0] === 'settings' && pend ? `<b class="cnt">${pend}</b>` : ''}</a>`).join('');
+  $('#nav').innerHTML = NAV.filter(n => isAdmin() || !['reports', 'guide'].concat(isShop() ? ['staffsales'] : []).includes(n[0])).map(n => typeof n === 'string' ? `<div class="sec">${n}</div>` : `<a href="#/${n[0]}" class="${pg === n[0] ? 'on' : ''}" title="${n[1]}" style="--c1:${n[3]};--c2:${n[4]};--c3:${n[5]}"><span class="ti">${I[n[2]]}</span><span>${n[1]}</span>${n[0] === 'settings' && pend ? `<b class="cnt">${pend}</b>` : ''}</a>`).join('');
   $('#topDate').innerHTML = `<span class="live ${isDemo() ? 'demo' : ''}"><i></i>${isDemo() ? 'เดโม' : 'Live'}</span> ` + I.cal.replace('<svg', '<svg width="18"') + dayTH(today());
-  $('#topUser').innerHTML = `${I.user.replace('<svg', '<svg width="18"')}<b style="font-weight:500">${esc(S.user ? S.user.name : '')}</b><span class="chip">${isAdmin() ? 'ผู้ดูแลระบบ' : 'เจ้าหน้าที่'}</span><button class="x" title="ออกจากระบบ" onclick="logout()" style="width:22px">${I.out}</button>`;
+  $('#topUser').innerHTML = `${I.user.replace('<svg', '<svg width="18"')}<b style="font-weight:500">${esc(S.user ? S.user.name : '')}</b><span class="chip">${isAdmin() ? 'ผู้ดูแลระบบ' : isShop() ? 'บัญชีกลางร้าน' : 'เจ้าหน้าที่'}</span><button class="x" title="ออกจากระบบ" onclick="logout()" style="width:22px">${I.out}</button>`;
   $('#demoBar').classList.toggle('hidden', !isDemo()); $('#dbLive').classList.toggle('hidden', !API_URL_DEFAULT);
   renderFooter();
   $('#sideUser').innerHTML = S.user ? `<div class="av">${esc(initials(S.user.name))}</div><div><b style="font-weight:500">${esc(S.user.name)}</b><small>${isAdmin() ? 'ผู้ดูแลระบบ' : esc(S.user.position || 'เจ้าหน้าที่')}</small></div>` : '';
@@ -1729,7 +1736,7 @@ function trCard(t) {
   return `<div class="ev"><div class="dot">${I.spark}</div><div class="box"><div class="hd"><span class="b gold">การรักษา</span><b>${esc(t.serviceName)}</b><span class="mut sm">${sessionNo(t)}</span><span class="d">${dTH(t.date)} ${esc(t.time)} น. · ${esc(t.no)}</span></div>
   <div class="bd"><span class="lb">แพทย์/ผู้ทำ:</span> ${esc(nm('Staff', t.staffId))}${t.assistantId ? ` · <span class="lb">ผู้ช่วยแพทย์:</span> ${esc(nm('Staff', t.assistantId))}` : (t.roomId ? ` · <span class="lb">ห้อง:</span> ${esc(nm('Rooms', t.roomId))}` : '')}${t.area ? ` · <span class="lb">บริเวณ:</span> ${esc(t.area)}` : ''}${cc ? ` · <span class="lb">ตัดจากคอร์ส:</span> ${esc(cc.name)}` : ''}
   ${t.detail ? `<br><span class="lb">รายละเอียด:</span> ${esc(t.detail)}` : ''}${t.result ? `<br><span class="lb">ผลการรักษา:</span> ${esc(t.result)}` : ''}
-  ${pr.length ? `<br><span class="lb">ยา/ผลิตภัณฑ์ที่ใช้:</span> ${pr.map(p => esc(p.name) + ' ' + nfmt(p.qty) + ' ' + esc(p.unit)).join(', ')}` : ''}${photoLinks(t) ? '<br>' + photoLinks(t) : ''}</div></div></div>`;
+  ${t.createdBy ? `<br><span class="lb">บันทึกโดย:</span> ${esc(t.createdBy)}` : ''}${pr.length ? `<br><span class="lb">ยา/ผลิตภัณฑ์ที่ใช้:</span> ${pr.map(p => esc(p.name) + ' ' + nfmt(p.qty) + ' ' + esc(p.unit)).join(', ')}` : ''}${photoLinks(t) ? '<br>' + photoLinks(t) : ''}</div></div></div>`;
 }
 function invCard(i) {
   const it = S.db.InvoiceItems.filter(x => x.invoiceId === i.id);
@@ -1788,7 +1795,7 @@ V.sales = () => {
     <div class="tot"><span>ส่วนลดท้ายบิล</span><input type="number" min="0" value="${N(k.discount)}" style="width:120px;text-align:right;padding:6px 8px" onchange="S.cart.discount=this.value;render()"></div>
     <div class="tot big"><span>ยอดสุทธิ</span><span>฿${money(total)}</span></div>
     <label class="f" style="margin-top:12px">วิธีชำระ</label><div class="pm">${PAY.map(p => `<label><input type="radio" name="pm" ${k.payMethod === p ? 'checked' : ''} onchange="S.cart.payMethod='${p}'">${p}</label>`).join('')}</div>
-    ${isAdmin() && (S.db.Users || []).length ? `<div style="margin-top:12px"><label class="f">พนักงานขาย (นับยอดให้)</label><select onchange="S.cart.sellerUser=this.value">${(S.db.Users || []).filter(u => u.status === 'อนุมัติ').map(u => `<option value="${esc(u.username)}"${(k.sellerUser || S.user.username) === u.username ? ' selected' : ''}>${esc(u.name)}</option>`).join('')}</select></div>` : `<div class="mut sm" style="margin-top:10px">${I.trophy.replace('<svg', '<svg width="14"')} ยอดขายบิลนี้นับให้: <b>${esc(S.user.name)}</b></div>`}
+    ${(isAdmin() || isShop()) && (S.db.Users || []).length ? `<div style="margin-top:12px" class="${isShop() ? 'shop-pick' : ''}"><label class="f">พนักงานขาย (นับยอดให้)${isShop() ? ' <span class="req">*</span>' : ''}</label><select id="posSeller" onchange="S.cart.sellerUser=this.value">${isShop() ? `<option value="">- เลือกคนที่ขาย / ปิดการขาย -</option>` : ''}${(S.db.Users || []).filter(u => u.status === 'อนุมัติ' && u.role !== 'shop').map(u => `<option value="${esc(u.username)}"${(k.sellerUser || (isShop() ? '' : S.user.username)) === u.username ? ' selected' : ''}>${esc(u.name)}${u.position ? ' · ' + esc(u.position) : ''}</option>`).join('')}</select>${isShop() ? '<div class="mut sm" style="margin-top:4px">ยอดจะนับให้คนที่เลือก · บิลจะบันทึกว่าลงโดยบัญชีกลางร้าน</div>' : ''}</div>` : `<div class="mut sm" style="margin-top:10px">${I.trophy.replace('<svg', '<svg width="14"')} ยอดขายบิลนี้นับให้: <b>${esc(S.user.name)}</b></div>`}
     <div class="fg" style="margin-top:12px"><div><label class="f">แพทย์ / ผู้แนะนำ</label><select onchange="S.cart.staffId=this.value">${opts(actives('Staff'), k.staffId, '- ไม่ระบุ -')}</select></div><div><label class="f">หมายเหตุ</label><input value="${esc(k.note)}" onchange="S.cart.note=this.value"></div></div>
     <button class="btn pri" style="width:100%;justify-content:center;margin-top:16px;padding:13px" onclick="X.checkout(this)" ${k.items.length ? '' : 'disabled'}>${I.coins} ชำระเงิน ฿${money(total)}</button>
   </div></div>`;
@@ -1796,9 +1803,9 @@ V.sales = () => {
 
 /* ---------- receipts ---------- */
 V.receipts = () => {
-  const list = S.db.Invoices.filter(i => i.datetime.slice(0, 10) >= S.ivFrom && i.datetime.slice(0, 10) <= S.ivTo && (isAdmin() || sellerOf(i) === S.user.username)).sort((a, b) => b.datetime < a.datetime ? -1 : 1);
+  const list = S.db.Invoices.filter(i => i.datetime.slice(0, 10) >= S.ivFrom && i.datetime.slice(0, 10) <= S.ivTo && (isAdmin() || (isShop() ? i.createdBy === S.user.name : sellerOf(i) === S.user.username))).sort((a, b) => b.datetime < a.datetime ? -1 : 1);
   const paid = list.filter(i => i.status !== 'ยกเลิก');
-  return `<div class="ph"><div><h1>ประวัติใบเสร็จ</h1>${isAdmin() ? '' : '<div class="sub">แสดงเฉพาะบิลที่คุณขาย</div>'}</div></div>
+  return `<div class="ph"><div><h1>ประวัติใบเสร็จ</h1>${isAdmin() ? '' : `<div class="sub">${isShop() ? 'แสดงบิลที่ลงจากบัญชีกลางร้าน' : 'แสดงเฉพาะบิลที่คุณขาย'}</div>`}</div></div>
   <div class="card row" style="margin-bottom:18px;justify-content:space-between"><div class="row"><div><label class="f">ตั้งแต่วันที่</label>${tdField('', S.ivFrom, "S.ivFrom=this.value||today();render()", 'inline')}</div><div><label class="f">ถึงวันที่</label>${tdField('', S.ivTo, "S.ivTo=this.value||today();render()", 'inline')}</div></div>
   <div class="mut">ชำระแล้ว ${paid.length} ใบ · <b style="font-size:24px;color:var(--ink)">${baht(paid.reduce((s, i) => s + N(i.total), 0))}</b></div></div>
   <div class="card">${list.length ? `<div class="tw"><table class="t"><tr><th>วันเวลา</th><th>เลขที่</th><th>ลูกค้า</th><th>ชำระโดย</th><th class="num">ยอดสุทธิ</th><th>สถานะ</th><th></th></tr>
@@ -1908,7 +1915,7 @@ V.settings = () => {
       ${isDemo() ? '' : '<p class="mut sm" style="margin-top:0">แก้ไขได้ทั้งที่นี่ และในแท็บ <b>Users</b> ของ Google Sheet (คอลัมน์ role / status มี dropdown ให้เลือก)</p>'}
       <div class="tw"><table class="t"><tr><th>ชื่อ - นามสกุล</th><th>ชื่อผู้ใช้</th><th>ตำแหน่ง</th><th>สิทธิ์</th><th>สถานะ</th><th>ลงทะเบียน</th><th>เข้าล่าสุด</th><th></th></tr>
       ${us.map(u => { const un = esc(u.username), me = S.user && S.user.username === u.username; return `<tr><td><div class="row" style="gap:10px;flex-wrap:nowrap"><div class="av" style="width:36px;height:36px;flex-basis:36px;font-size:13px">${esc(initials(u.name))}</div><div><b style="font-weight:500">${esc(u.name)}</b>${me ? ' <span class="chip">ฉัน</span>' : ''}<div class="mut sm">${esc(u.phone || '')}</div></div></div></td>
-      <td>${un}</td><td>${esc(u.position || '-')}</td><td>${u.role === 'admin' ? '<span class="b gold">แอดมิน</span>' : '<span class="b mute">ผู้ใช้</span>'}</td><td>${stB(u.status)}</td><td class="sm">${esc(u.createdAt || '-')}</td><td class="sm">${esc(u.lastLogin || '-')}</td>
+      <td>${un}</td><td>${esc(u.position || '-')}</td><td>${ROLE_B(u.role)}</td><td>${stB(u.status)}</td><td class="sm">${esc(u.createdAt || '-')}</td><td class="sm">${esc(u.lastLogin || '-')}</td>
       <td style="white-space:nowrap">${u.status === 'รออนุมัติ' ? `<button class="btn sm pri" onclick="X.userSet('${un}',{status:'อนุมัติ'})">อนุมัติ</button> <button class="btn sm danger" onclick="X.userSet('${un}',{status:'ระงับ'})">ไม่อนุมัติ</button>` :
         me ? '' : `<button class="btn sm" onclick="X.userSet('${un}',{role:'${u.role === 'admin' ? 'staff' : 'admin'}'})">${u.role === 'admin' ? 'ลดเป็นผู้ใช้' : 'ตั้งเป็นแอดมิน'}</button> <button class="btn sm ${u.status === 'อนุมัติ' ? 'danger' : ''}" onclick="X.userSet('${un}',{status:'${u.status === 'อนุมัติ' ? 'ระงับ' : 'อนุมัติ'}'})">${u.status === 'อนุมัติ' ? 'ระงับ' : 'เปิดใช้'}</button>`}
         <button class="btn sm" onclick="X.userForm('${un}')">${I.edit}</button></td></tr>`; }).join('')}</table></div></div>`;
@@ -2079,6 +2086,7 @@ const X = {
     btn.disabled = true;
     try {
       const k = S.cart;
+      if (isShop() && !k.sellerUser) { btn.disabled = false; $('#posSeller') && $('#posSeller').focus(); return toast('กรุณาเลือกพนักงานที่ขายก่อนชำระเงิน', 'bad'); }
       const r = await call('sell', { customerId: k.customerId, items: k.items, discount: k.discount, payMethod: k.payMethod, staffId: k.staffId, note: k.note, sellerUser: k.sellerUser || S.user.username });
       const cid = k.customerId; S.cart = null; toast('ชำระเงินเรียบร้อย ' + r.no);
       go('#/customer/' + cid); S.ctab = 'cc'; render();
@@ -2171,7 +2179,7 @@ const X = {
     const r = u ? (S.db.Users || []).find(x => x.username === u) : { role: 'staff', status: 'อนุมัติ' };
     modal(u ? 'แก้ไขผู้ใช้' : 'เพิ่มผู้ใช้', `<div class="fg">${F('ชื่อผู้ใช้ (ภาษาอังกฤษ)', 'username', r.username, 'text', u ? 'readonly' : 'required')}${F('ชื่อ - นามสกุล', 'name', r.name, 'text', 'required')}
       ${F('ตำแหน่ง', 'position', r.position)}${F('เบอร์โทร', 'phone', r.phone, 'tel')}
-      ${F('สิทธิ์', 'role', '', 'select:' + `<option value="staff"${r.role !== 'admin' ? ' selected' : ''}>ผู้ใช้</option><option value="admin"${r.role === 'admin' ? ' selected' : ''}>แอดมิน</option>`)}${F('สถานะ', 'status', '', 'select:' + optList(['อนุมัติ', 'รออนุมัติ', 'ระงับ'], r.status))}
+      ${F('สิทธิ์', 'role', '', 'select:' + `<option value="staff"${r.role !== 'admin' && r.role !== 'shop' ? ' selected' : ''}>ผู้ใช้ (เห็นเฉพาะยอดของตัวเอง)</option><option value="shop"${r.role === 'shop' ? ' selected' : ''}>บัญชีกลางร้าน (ลงข้อมูลแทนคนอื่นได้)</option><option value="admin"${r.role === 'admin' ? ' selected' : ''}>แอดมิน</option>`)}${F('สถานะ', 'status', '', 'select:' + optList(['อนุมัติ', 'รออนุมัติ', 'ระงับ'], r.status))}
       ${F(u ? 'ตั้งรหัสผ่านใหม่ (เว้นว่างถ้าไม่เปลี่ยน)' : 'รหัสผ่าน (อย่างน้อย 6 ตัว)', 'password', '', 'password', 'full autocomplete="new-password"')}</div>`, { onOk: async f => { await act('saveUser', f, 'บันทึกผู้ใช้แล้ว'); } });
   },
   async userSet(un, patch) {
@@ -2574,7 +2582,7 @@ function sellerName(k) {
   return u ? u.name : (String(k).startsWith('~') ? k.slice(1) : k);
 }
 const mySales = () => invAlive().filter(i => sellerOf(i) === S.user.username);
-const salesPool = () => isAdmin() ? invAlive() : mySales();
+const salesPool = () => isAdmin() ? invAlive() : isShop() ? invAlive().filter(i => i.createdBy === S.user.name) : mySales();
 const SS_TYPES = [['all', 'ทั้งหมด'], ['course', 'คอร์ส'], ['service', 'บริการ'], ['product', 'สินค้า']];
 const SS_TL = { course: 'คอร์ส', service: 'บริการครั้งเดียว', product: 'สินค้า', other: 'อื่นๆ' };
 function ymTH(ym) { return TML[+ym.slice(5, 7) - 1] + ' ' + (+ym.slice(0, 4) + 543); }
@@ -3014,6 +3022,7 @@ I.star = sv('<path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4
 I.shield = sv('<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>');
 I.lock = sv('<rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>');
 I.search = sv('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>');
+I.store = sv('<path d="M4 9 5.5 4h13L20 9"/><path d="M4 9h16v2a3 3 0 0 1-5.3 1.9A3 3 0 0 1 12 14a3 3 0 0 1-2.7-1.1A3 3 0 0 1 4 11V9Z"/><path d="M5 13v7h14v-7"/><path d="M10 20v-4h4v4"/>');
 NAV.push(['guide', 'คู่มือ & คุณสมบัติ', 'book', '#7fd0ff', '#3a8ee6', '#225fa8']);
 const GUIDE = [
   { id: 'start', ic: 'star', c: '#f7b733', t: 'เริ่มต้นใช้งานวันแรก (Checklist)', sum: 'ทำตาม 8 ขั้นนี้ครั้งเดียว ระบบพร้อมใช้ทั้งคลินิก', steps: [
@@ -3070,12 +3079,20 @@ const GUIDE = [
   { id: 'set', ic: 'gear', c: '#a99260', t: 'ตั้งค่าระบบ', sum: 'ศูนย์รวมการตั้งค่าทั้งหมด (แอดมินแก้ได้)', feat: [
     'ข้อมูลคลินิก: ชื่อ ที่อยู่ เบอร์ LINE Facebook เวลาทำการ ลิงก์แผนที่ (แสดงที่ฟุตเตอร์), เวลาเปิด-ปิด, % ค่าคอม, เป้ายอดขาย, รูปและข้อความหน้าเข้าสู่ระบบ',
     'บริการ / หัตถการ · แพทย์ / ผู้ทำ / ผู้ช่วยแพทย์ · วันหยุด · ผู้ใช้งาน · การเชื่อมต่อ Google Sheet'], go: 'settings' },
-  { id: 'role', ic: 'users', c: '#7c6cf2', t: 'สิทธิ์ผู้ใช้งาน (แอดมิน vs พนักงาน)', table: [
-    ['ฟังก์ชัน', 'แอดมิน', 'พนักงาน'],
-    ['นัดหมาย / ลูกค้า / บันทึกการรักษา', '✅', '✅'], ['ขาย / รับชำระเงิน', '✅ เลือกผู้ขายแทนได้', '✅ ยอดเป็นของตัวเอง'],
-    ['ใบเสร็จ', '✅ ทั้งหมด + ยกเลิกบิล', '👁 เฉพาะของตัวเอง'], ['สร้าง/แก้คอร์ส ราคา รูปปก', '✅', '👁 ดูอย่างเดียว'],
-    ['สรุปยอดขายพนักงาน', '✅ ทุกคน + อันดับ', '👁 เฉพาะตัวเอง'], ['แท็บการเงิน (กำไร ค่าคอม เป้า)', '✅', '❌'],
-    ['รายงาน', '✅', '❌'], ['ตั้งค่า / อนุมัติผู้ใช้', '✅', '❌'], ['คู่มือ & คุณสมบัติ (หน้านี้)', '✅', '❌']] },
+  { id: 'shop', ic: 'store', c: '#3aa0ff', t: 'บัญชีกลางร้าน (ไอดีร้าน · ลงข้อมูลแทนกันได้)', sum: 'ใช้คอมหน้าร้านลงยอดขาย/การรักษาแทนคนที่ไม่ว่าง โดยเลือกได้ว่ายอดเป็นของใคร', feat: [
+    'ลงบิลขายได้ และ “ต้องเลือกพนักงานขาย” ทุกครั้ง ยอดจะนับให้คนที่เลือกในหน้าสรุปยอดขายพนักงาน ค่าคอม และเป้ายอดขาย',
+    'บันทึกการรักษาได้ เลือกแพทย์ / ผู้ทำ และผู้ช่วยแพทย์ตามจริง ค่ามือจะนับให้คนที่เลือก',
+    'ทุกบิลและทุกบันทึกการรักษาเก็บว่า “บันทึกโดย ไอดีร้าน” ตรวจย้อนหลังได้ว่าใครลงแทน',
+    'เห็นใบเสร็จเฉพาะบิลที่ลงจากบัญชีกลาง · ไม่เห็นหน้าสรุปยอดขายพนักงาน รายงาน การเงิน และตั้งค่า'], how: [
+    'สร้าง: ตั้งค่า → ผู้ใช้งาน → เพิ่มผู้ใช้ (หรือแก้ไขผู้ใช้เดิม) → ช่องสิทธิ์ เลือก “บัญชีกลางร้าน (ลงข้อมูลแทนคนอื่นได้)”',
+    'ในชีต Users คอลัมน์สิทธิ์จะขึ้นว่า “บัญชีกลางร้าน” (เลือกจาก dropdown ในชีตได้เช่นกัน)',
+    'แนะนำ: ตั้งรหัสผ่านที่เดายาก และเปลี่ยนรหัสเมื่อพนักงานลาออก'], go: 'settings' },
+  { id: 'role', ic: 'users', c: '#7c6cf2', t: 'สิทธิ์ผู้ใช้งาน (แอดมิน · พนักงาน · บัญชีกลางร้าน)', table: [
+    ['ฟังก์ชัน', 'แอดมิน', 'พนักงาน', 'บัญชีกลางร้าน'],
+    ['นัดหมาย / ลูกค้า / บันทึกการรักษา', '✅', '✅', '✅'], ['ขาย / รับชำระเงิน', '✅ เลือกผู้ขายแทนได้', '✅ ยอดเป็นของตัวเอง', '✅ ต้องเลือกผู้ขาย'],
+    ['ใบเสร็จ', '✅ ทั้งหมด + ยกเลิกบิล', '👁 เฉพาะของตัวเอง', '👁 เฉพาะบิลที่ลงจากบัญชีกลาง'], ['สร้าง/แก้คอร์ส ราคา รูปปก', '✅', '👁 ดูอย่างเดียว', '👁 ดูอย่างเดียว'],
+    ['สรุปยอดขายพนักงาน', '✅ ทุกคน + อันดับ', '👁 เฉพาะตัวเอง', '❌'], ['แท็บการเงิน (กำไร ค่าคอม เป้า)', '✅', '❌', '❌'],
+    ['รายงาน', '✅', '❌', '❌'], ['ตั้งค่า / อนุมัติผู้ใช้', '✅', '❌', '❌'], ['คู่มือ & คุณสมบัติ (หน้านี้)', '✅', '❌', '❌']] },
   { id: 'sheet', ic: 'grid', c: '#20c3a6', t: 'ข้อมูลใน Google Sheet', sum: 'ทุกข้อมูลเก็บใน Google Sheet ของคลินิก แก้ได้ทั้งในแอปและในชีต', feat: [
     'แต่ละเมนูคือ 1 แผ่นงาน: Customers (ลูกค้า), Appointments (นัด), Invoices + InvoiceItems (ใบเสร็จ), CustomerCourses (คอร์สลูกค้า), Treatments (การรักษา), Products + Lots (คลัง), Services, Courses, Staff, Rooms, Holidays, Settings, Users',
     'หัวคอลัมน์เป็นภาษาไทยและระบายสีพาสเทลแยกคอลัมน์ อ่านง่าย',
@@ -3192,7 +3209,7 @@ const PT = {
 (function () { const ap = applyPills; applyPills = function () { ap.apply(this, arguments); PT.nav(); }; })();
 
 /* ======================= อัปเดตเวอร์ชันอัตโนมัติ (กันเบราว์เซอร์จำหน้าเก่า) ======================= */
-const BUILD_ID = '20261209151207';
+const BUILD_ID = '20261209175828';
 (function autoUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
   const check = () => fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
@@ -3324,7 +3341,7 @@ const sleep = ms => new Promise(r => { const t = setTimeout(r, ms); L.timers.pus
 function showLogin(msg) {
   $('#app').classList.add('hidden');
   const el = $('#login'); el.classList.remove('hidden');
-  const demoHint = isDemo() ? `<div class="lg-demo"><div class="mut sm">โหมดเดโม · กดเพื่อเข้าดูได้ทันที</div><div class="row" style="gap:8px;justify-content:center"><button type="button" class="btn sm pri" onclick="demoLogin('admin','skn1234')">👑 เข้าแบบแอดมิน (ดูครบทุกเมนู)</button><button type="button" class="btn sm" onclick="demoLogin('nok','123456')">🙋 เข้าแบบพนักงาน</button></div>${API_URL_DEFAULT ? '<div class="lg-foot" style="margin-top:8px"><a onclick="X.useLive()">← กลับไปเข้าสู่ระบบจริง</a></div>' : ''}</div>` : `<div class="lg-foot"><a onclick="X.useDemo()">🧪 ทดลองโหมดเดโม (ข้อมูลจำลอง ไม่กระทบข้อมูลจริง)</a></div>`;
+  const demoHint = isDemo() ? `<div class="lg-demo"><div class="mut sm">โหมดเดโม · กดเพื่อเข้าดูได้ทันที</div><div class="row" style="gap:8px;justify-content:center"><button type="button" class="btn sm pri" onclick="demoLogin('admin','skn1234')">👑 เข้าแบบแอดมิน (ดูครบทุกเมนู)</button><button type="button" class="btn sm" onclick="demoLogin('nok','123456')">🙋 เข้าแบบพนักงาน</button><button type="button" class="btn sm" onclick="demoLogin('shop','123456')">🏪 เข้าแบบบัญชีกลางร้าน</button></div>${API_URL_DEFAULT ? '<div class="lg-foot" style="margin-top:8px"><a onclick="X.useLive()">← กลับไปเข้าสู่ระบบจริง</a></div>' : ''}</div>` : `<div class="lg-foot"><a onclick="X.useDemo()">🧪 ทดลองโหมดเดโม (ข้อมูลจำลอง ไม่กระทบข้อมูลจริง)</a></div>`;
   el.innerHTML = `<div class="lg-stage" id="stg">
    <div class="lg-wm">${CLOVER}</div>
    ${[...Array(18)].map(() => `<i class="spark" style="left:${Math.random() * 100}%;bottom:-20px;width:${4 + Math.random() * 7}px;height:${4 + Math.random() * 7}px;animation-duration:${9 + Math.random() * 10}s;animation-delay:${-Math.random() * 15}s"></i>`).join('')}
@@ -3516,7 +3533,7 @@ $('#gsearch').addEventListener('keydown', e => {
 (async function init() {
   if (isDemo()) {
     let d = null; try { d = JSON.parse(lsGet('skn_demo') || 'null'); } catch (e) { }
-    if (!d || !d.Customers || lsGet('skn_demo_v') !== '10') { d = {}; Logic.seed(d, true); lsSet('skn_demo_v', '10'); }
+    if (!d || !d.Customers || lsGet('skn_demo_v') !== '11') { d = {}; Logic.seed(d, true); lsSet('skn_demo_v', '11'); }
     if (!d.Users) d.Users = [
       { username: 'admin', hash: await sha('skn1234'), name: 'ผู้ดูแลระบบ', position: 'ผู้จัดการคลินิก', phone: '', role: 'admin', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
       { username: 'nok', hash: await sha('123456'), name: 'นกน้อย ใจงาม', position: 'พนักงานขาย', phone: '0822222222', role: 'staff', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
@@ -3524,6 +3541,7 @@ $('#gsearch').addEventListener('keydown', e => {
       { username: 'mai', hash: await sha('123456'), name: 'ใหม่ ดาวเด่น', position: 'พนักงานขาย', phone: '0844444444', role: 'staff', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
       { username: 'beam', hash: await sha('123456'), name: 'บีม รักงาน', position: 'ที่ปรึกษาความงาม', phone: '0855555555', role: 'staff', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
       { username: 'joy', hash: await sha('123456'), name: 'จอย สดใส', position: 'พนักงานต้อนรับ', phone: '0866666666', role: 'staff', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
+      { username: 'shop', hash: await sha('123456'), name: 'ไอดีร้าน', position: 'บัญชีกลางหน้าร้าน', phone: '', role: 'shop', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
       { username: 'pim', hash: await sha('123456'), name: 'พว.กานต์ธิดา แก้วงาม', position: 'พยาบาล', phone: '0811111111', role: 'staff', status: 'รออนุมัติ', createdAt: nowStr(), lastLogin: '' }];
     S.db = d; saveDemo();
     const tok = ssGet('skn_demo_tok'), u = tok && d.Users.find(x => x.username === tok && x.status === 'อนุมัติ');
