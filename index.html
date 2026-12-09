@@ -939,7 +939,7 @@ var Logic = (function () {
     Rooms: ['id', 'name', 'active'],
     Services: ['id', 'code', 'name', 'category', 'price', 'duration', 'active', 'commission', 'repeatDays', 'assistantFee'],
     Courses: ['id', 'name', 'description', 'price', 'validDays', 'items', 'image', 'active'],
-    Appointments: ['id', 'date', 'time', 'customerId', 'serviceId', 'staffId', 'roomId', 'status', 'note', 'createdAt', 'duration'],
+    Appointments: ['id', 'date', 'time', 'customerId', 'serviceId', 'staffId', 'roomId', 'status', 'note', 'createdAt', 'duration', 'assistantId'],
     Invoices: ['id', 'no', 'datetime', 'customerId', 'subtotal', 'discount', 'total', 'payMethod', 'status', 'staffId', 'note', 'createdBy', 'sellerUser'],
     InvoiceItems: ['id', 'invoiceId', 'type', 'refId', 'name', 'qty', 'price', 'amount'],
     CustomerCourses: ['id', 'customerId', 'courseId', 'name', 'invoiceId', 'purchaseDate', 'expireDate', 'items', 'status'],
@@ -997,7 +997,8 @@ var Logic = (function () {
       if (s1 >= e2 || s2 >= e1) return;
       var who = (get(db, 'Customers', b.customerId) || {}).name || '';
       var span = fromMin(s2) + '–' + fromMin(e2) + ' น.';
-      if (a.staffId && a.staffId === b.staffId) throw new Error((get(db, 'Staff', a.staffId) || {}).name + ' มีนัดช่วง ' + span + ' แล้ว (' + who + ')');
+      var pa = [a.staffId, a.assistantId].filter(Boolean), pb = [b.staffId, b.assistantId].filter(Boolean), busy = pa.filter(function (x) { return pb.indexOf(x) >= 0; })[0];
+      if (busy) throw new Error((get(db, 'Staff', busy) || {}).name + ' มีนัดช่วง ' + span + ' แล้ว (' + who + ')');
       if (a.roomId && a.roomId === b.roomId) throw new Error((get(db, 'Rooms', a.roomId) || {}).name + ' ถูกใช้ช่วง ' + span + ' แล้ว (' + who + ')');
     });
   }
@@ -1345,7 +1346,7 @@ var Logic = (function () {
         var dte3 = addDays(today, df), nf = df === 0 ? 3 : 1 + Math.floor(rnd() * 4);
         for (var a3 = 0; a3 < nf; a3++) {
           var sv7 = pick(SVS)[0], svo2 = get(db, 'Services', sv7) || {};
-          T('save', { table: 'Appointments', record: { date: dte3, time: pick(HR2), customerId: pick(loyal.concat(fresh)), serviceId: sv7, staffId: ['SV1', 'SV6'].indexOf(sv7) >= 0 ? pick(NUR) : pick(DOC), roomId: sv7 === 'SV2' || sv7 === 'SV6' ? pick(LASR) : (sv7 === 'SV1' ? 'RM1' : 'RM3'), duration: num(svo2.duration) || 60, note: pick(['', '', 'นัดติดตามผล', 'ลูกค้าขอเวลาเย็น', 'ครั้งแรก ปรึกษาก่อนทำ']) } });
+          T('save', { table: 'Appointments', record: { date: dte3, time: pick(HR2), customerId: pick(loyal.concat(fresh)), serviceId: sv7, assistantId: ['SV1', 'SV6'].indexOf(sv7) >= 0 ? '' : pick(AST), staffId: ['SV1', 'SV6'].indexOf(sv7) >= 0 ? pick(NUR) : pick(DOC), roomId: sv7 === 'SV2' || sv7 === 'SV6' ? pick(LASR) : (sv7 === 'SV1' ? 'RM1' : 'RM3'), duration: num(svo2.duration) || 60, note: pick(['', '', 'นัดติดตามผล', 'ลูกค้าขอเวลาเย็น', 'ครั้งแรก ปรึกษาก่อนทำ']) } });
         }
       }
       Object.keys(SCHEMA).forEach(function (t) { ch[t] = 1; });
@@ -1596,7 +1597,7 @@ V.dashOverview = () => {
     <div class="card dcard" style="--k:#f2557a"><h3>${isAdmin() ? 'สัดส่วนรายรับเดือนนี้' : 'ยอดขายของฉันแยกประเภท'}</h3><div id="cType"></div></div></div>
   <div class="dgrid"><div class="card dcard" style="--k:#ff8a4c"><h3>นัดหมาย 7 วันข้างหน้า <a class="btn sm" style="margin-left:auto" href="#/appointments">เปิดปฏิทิน</a></h3>
       <div class="week">${week.map((d, i) => { const dt = pd(d), wd = dt.getDay(), hh = holName(d); return `<div class="wk ${wd === 0 || wd === 6 ? 'we' : ''} ${hh ? 'hol' : ''} ${i === 0 ? 'td' : ''}" title="${esc(hh)}" onclick="X.calPick('${d}')"><div class="d">${TDS[wd]}</div><div class="n">${dt.getDate()}</div><div class="c">${wc[i]} นัด</div><div class="bar"><i style="width:${wc[i] / wmax * 100}%"></i></div></div>`; }).join('')}</div>
-      <div style="margin-top:14px" class="apl">${apT.length ? apT.slice(0, 6).map(a => { const c = byId('Customers', a.customerId) || {}; return `<div class="api"><div class="av">${esc(initials(c.name))}</div><div class="tm">${esc(a.time)}</div><div class="who"><b><a class="lnk" href="#/customer/${a.customerId}">${esc(c.name || '-')}</a> ${c.allergy ? '<i class="red">● แพ้</i>' : ''}</b><span>${esc(nm('Services', a.serviceId))} · ${esc(nm('Staff', a.staffId))} · ${esc(nm('Rooms', a.roomId))}</span></div>${stBadge(a.status)}</div>`; }).join('') : empty('วันนี้ยังไม่มีนัดหมาย', I.cal)}</div></div>
+      <div style="margin-top:14px" class="apl">${apT.length ? apT.slice(0, 6).map(a => { const c = byId('Customers', a.customerId) || {}; return `<div class="api"><div class="av">${esc(initials(c.name))}</div><div class="tm">${esc(a.time)}</div><div class="who"><b><a class="lnk" href="#/customer/${a.customerId}">${esc(c.name || '-')}</a> ${c.allergy ? '<i class="red">● แพ้</i>' : ''}</b><span>${esc(nm('Services', a.serviceId))} · ${esc(nm('Staff', a.staffId))} · ${esc(apAsst(a))}</span></div>${stBadge(a.status)}</div>`; }).join('') : empty('วันนี้ยังไม่มีนัดหมาย', I.cal)}</div></div>
     <div class="card dcard" style="--k:#20c3a6"><h3>สถานะนัดหมายเดือนนี้</h3><div id="cAp"></div></div></div>
   <div class="dgrid3"><div class="card dcard" style="--k:#f7b733"><h3>บริการยอดนิยม (30 วัน)</h3><div id="cSvc"></div></div>
     <div class="card dcard" style="--k:#3aa0ff"><h3>ผลงานแพทย์ / ผู้ทำ (30 วัน)</h3><div id="cStaff"></div></div>
@@ -1651,7 +1652,7 @@ V.appointments = () => {
     <div class="row" style="margin:6px 0 2px">${hn ? `<span class="b bad">🎌 ${esc(hn)}</span>` : wd === 0 || wd === 6 ? '<span class="b bad">วันหยุดสุดสัปดาห์</span>' : ''}<span class="mut sm">${list.length} นัด</span><button class="btn sm pri" style="margin-left:auto" onclick="X.apForm(null,null,'${sel}')">${I.plus} เพิ่มนัดวันนี้</button></div>
     ${list.length ? list.map(a => { const c = byId('Customers', a.customerId) || {}; return `<div class="apc"><div class="tm">${esc(a.time)}<small>ถึง ${apEnd(a)}</small></div><div class="who">
       <b><a class="lnk" href="#/customer/${a.customerId}">${esc(c.name || '-')}</a></b> ${stBadge(a.status)} ${c.allergy ? '<span class="b bad">แพ้</span>' : ''}
-      <div>${esc(nm('Services', a.serviceId))} · ${esc(nm('Staff', a.staffId))} · ${esc(nm('Rooms', a.roomId))} · ${N(a.duration) || 30} นาที</div>${a.note ? `<div>📝 ${esc(a.note)}</div>` : ''}
+      <div>${esc(nm('Services', a.serviceId))} · ${esc(nm('Staff', a.staffId))} · ${esc(apAsst(a))} · ${N(a.duration) || 30} นาที</div>${a.note ? `<div>📝 ${esc(a.note)}</div>` : ''}
       <div class="acts">${a.status === 'นัดแล้ว' ? `<button class="btn sm" onclick="X.apStatus('${a.id}','เช็กอิน')">เช็กอิน</button>` : ''}${['นัดแล้ว', 'เช็กอิน'].includes(a.status) ? `<button class="btn sm pri" onclick="X.trForm({appointmentId:'${a.id}'})">${I.spark} บันทึกรักษา</button><button class="btn sm" onclick="X.apStatus('${a.id}','ไม่มา')">ไม่มา</button>` : ''}<button class="btn sm" onclick="X.apForm('${a.id}')">${I.edit} แก้ไข</button>${c.phone ? `<a class="btn sm" href="tel:${esc(c.phone)}">${I.phone}</a>` : ''}</div></div></div>`; }).join('') : empty('ยังไม่มีนัดหมายวันนี้ — กด "เพิ่มนัดวันนี้"', I.cal)}</div>
   <div class="card"><h3>นัดหมายถัดไป</h3>${up.length ? up.map(a => `<div class="api" style="cursor:pointer" onclick="X.calPick('${a.date}')"><div class="who"><b>${esc(nm('Customers', a.customerId))}</b><span>${dTH(a.date)} ${esc(a.time)} · ${esc(nm('Services', a.serviceId))}</span></div></div>`).join('') : empty('ยังไม่มีนัดล่วงหน้า')}</div></div></div>`;
 };
@@ -1683,7 +1684,7 @@ V.customer = () => {
   const tab = S.ctab, T = (k, l) => `<button class="${tab === k ? 'on' : ''}" onclick="S.ctab='${k}';render()">${l}</button>`;
   let body = '';
   if (tab === 'tl') {
-    const ev = [...tr.map(x => ({ k: x.date + ' ' + x.time, h: trCard(x) })), ...inv.map(x => ({ k: x.datetime, h: invCard(x) })), ...aps.filter(a => a.date >= today() && a.status === 'นัดแล้ว').map(a => ({ k: a.date + ' ' + a.time, h: `<div class="ev ap"><div class="dot">${I.cal}</div><div class="box"><div class="hd"><span class="b info">นัดหมายถัดไป</span><b>${esc(nm('Services', a.serviceId))}</b><span class="d">${dTH(a.date)} ${esc(a.time)} น.</span></div><div class="bd">${esc(nm('Staff', a.staffId))} · ${esc(nm('Rooms', a.roomId))}${a.note ? ' · ' + esc(a.note) : ''}</div></div></div>` }))];
+    const ev = [...tr.map(x => ({ k: x.date + ' ' + x.time, h: trCard(x) })), ...inv.map(x => ({ k: x.datetime, h: invCard(x) })), ...aps.filter(a => a.date >= today() && a.status === 'นัดแล้ว').map(a => ({ k: a.date + ' ' + a.time, h: `<div class="ev ap"><div class="dot">${I.cal}</div><div class="box"><div class="hd"><span class="b info">นัดหมายถัดไป</span><b>${esc(nm('Services', a.serviceId))}</b><span class="d">${dTH(a.date)} ${esc(a.time)} น.</span></div><div class="bd">${esc(nm('Staff', a.staffId))} · ${esc(apAsst(a))}${a.note ? ' · ' + esc(a.note) : ''}</div></div></div>` }))];
     ev.sort((a, b) => b.k < a.k ? -1 : 1);
     body = ev.length ? `<div class="tl">${ev.map(e => e.h).join('')}</div>` : empty('ยังไม่มีประวัติการรับบริการ');
   } else if (tab === 'cc') {
@@ -1715,6 +1716,7 @@ function sessionNo(t) {
   return `(ครั้งที่ ${list.indexOf(t) + 1}/${it ? it.total : '?'})`;
 }
 function photoLinks(t) { return [t.photoBefore ? `<a class="lnk" target="_blank" rel="noopener" href="${esc(t.photoBefore)}">รูปก่อนทำ ↗</a>` : '', t.photoAfter ? `<a class="lnk" target="_blank" rel="noopener" href="${esc(t.photoAfter)}">รูปหลังทำ ↗</a>` : ''].filter(Boolean).join(' · '); }
+function apAsst(a) { return a.assistantId ? 'ผู้ช่วย ' + nm('Staff', a.assistantId) : (a.roomId ? nm('Rooms', a.roomId) : 'ไม่มีผู้ช่วย'); }
 function asstOpts(sel) {
   const st = actives('Staff').slice().sort((a, b) => (/ผู้ช่วย/.test(b.role) ? 1 : 0) - (/ผู้ช่วย/.test(a.role) ? 1 : 0));
   return `<option value="">- ไม่มีผู้ช่วย -</option>` + st.map(x => `<option value="${esc(x.id)}"${x.id === sel ? ' selected' : ''}>${esc(x.name)}${x.role ? ' · ' + esc(x.role) : ''}</option>`).join('');
@@ -1941,10 +1943,10 @@ const X = {
       <div class="full" id="apHol" style="margin-top:-6px"></div>
       <div><label class="f">บริการ</label><div class="with-add"><select name="serviceId" id="apSvc" onchange="X.apSvc(this.value)">${opts(actives('Services'), a.serviceId, '-')}</select>${isAdmin() ? `<button type="button" class="btn" title="เพิ่มบริการใหม่" onclick="X.quickAdd('Services','apSvc')">${I.plus}</button>` : ''}</div></div>
       <div><label class="f">แพทย์ / ผู้ทำ</label><div class="with-add"><select name="staffId" id="apStaff">${opts(actives('Staff'), a.staffId, '-')}</select>${isAdmin() ? `<button type="button" class="btn" title="เพิ่มแพทย์" onclick="X.quickAdd('Staff','apStaff')">${I.plus}</button>` : ''}</div></div>
-      <div><label class="f">ห้อง</label><div class="with-add"><select name="roomId" id="apRoom">${opts(actives('Rooms'), a.roomId, '-')}</select>${isAdmin() ? `<button type="button" class="btn" title="เพิ่มห้อง" onclick="X.quickAdd('Rooms','apRoom')">${I.plus}</button>` : ''}</div></div>
+      <div><label class="f">ผู้ช่วยแพทย์</label><div class="with-add"><select name="assistantId" id="apAsst">${asstOpts(a.assistantId || '')}</select>${isAdmin() ? `<button type="button" class="btn" title="เพิ่มผู้ช่วยแพทย์" onclick="X.quickAdd('Staff','apAsst')">${I.plus}</button>` : ''}</div></div>
       ${id ? F('สถานะ', 'status', '', 'select:' + optList(AP_ST, a.status)) : '<div></div>'}
       ${F('หมายเหตุ', 'note', a.note, 'textarea', 'full')}
-      <div class="full mut sm">🛡️ ระบบจะไม่ให้จองแพทย์คนเดียวกันหรือห้องเดียวกันในช่วงเวลาที่ทับกัน</div></div>`, {
+      <div class="full mut sm">🛡️ ระบบจะไม่ให้จองแพทย์หรือผู้ช่วยแพทย์คนเดียวกันในช่วงเวลาที่ทับกัน</div></div>`, {
       wide: true, ok: 'บันทึกนัด',
       after: () => X.apHol(a.date),
       buttons: id ? [{ label: 'ลบนัด', cls: 'danger', onClick: async () => { if (await ask('ลบนัดหมายนี้?', 'ข้อมูลนัดจะถูกลบออกจากระบบ', { danger: true, ok: 'ลบนัด' })) { await act('remove', { table: 'Appointments', id }, 'ลบนัดหมายแล้ว'); closeModal(); } } }] : [],
@@ -1964,9 +1966,9 @@ const X = {
   calPick(d) { S.apDate = d; S.calYM = d.slice(0, 7); if (S.page !== 'appointments') go('#/appointments'); else render(); },
   calMove(k) { const ym = S.calYM || S.apDate.slice(0, 7); const d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + k, 1); S.calYM = Logic.iso(d).slice(0, 7); render(); },
   async quickAdd(t, selId) {
-    const label = { Services: 'ชื่อบริการ / หัตถการใหม่', Staff: 'ชื่อแพทย์ / ผู้ทำ', Rooms: 'ชื่อห้อง' }[t];
+    const asst = /Asst$/.test(selId), label = asst ? 'ชื่อผู้ช่วยแพทย์' : { Services: 'ชื่อบริการ / หัตถการใหม่', Staff: 'ชื่อแพทย์ / ผู้ทำ', Rooms: 'ชื่อห้อง' }[t];
     const v = await askText('เพิ่ม' + label.replace('ชื่อ', ''), label, '', { required: true }); if (!v) return;
-    const r = await call('save', { table: t, record: { name: v.trim(), role: t === 'Staff' ? 'แพทย์' : '', duration: t === 'Services' ? 60 : '' } });
+    const r = await call('save', { table: t, record: { name: v.trim(), role: t === 'Staff' ? (asst ? 'ผู้ช่วยแพทย์' : 'แพทย์') : '', duration: t === 'Services' ? 60 : '' } });
     const sel = $('#' + selId); if (sel) { sel.insertAdjacentHTML('beforeend', `<option value="${r.id}">${esc(v.trim())}</option>`); sel.value = r.id; }
     renderShell(); toast('เพิ่ม "' + v.trim() + '" แล้ว');
   },
@@ -2010,7 +2012,7 @@ const X = {
       <div class="full"><label class="f">ใช้บริการจาก <span class="req">*</span></label><select name="src" id="trSrcSel" onchange="X.trSvcToggle()"></select></div>
       <div class="full hidden" id="trSvcBox">${F('บริการ (ไม่ตัดคอร์ส)', 'serviceId', '', 'select:' + opts(actives('Services'), ap ? ap.serviceId : '', '- เลือกบริการ -'))}</div>
       ${F('วันที่', 'date', today(), 'date')}${F('เวลา', 'time', ap ? ap.time : Logic.hm(now), 'timesel')}
-      ${F('แพทย์ / ผู้ทำ', 'staffId', '', 'select:' + opts(actives('Staff'), ap ? ap.staffId : '', '- เลือก -'))}<div><label class="f">ผู้ช่วยแพทย์ <span class="mut sm">(คิดค่าหัตถการผู้ช่วย)</span></label><select name="assistantId" id="trAsst" onchange="X.trFeeHint()">${asstOpts('')}</select><div class="mut sm" id="trFee" style="margin-top:4px"></div></div>
+      ${F('แพทย์ / ผู้ทำ', 'staffId', '', 'select:' + opts(actives('Staff'), ap ? ap.staffId : '', '- เลือก -'))}<div><label class="f">ผู้ช่วยแพทย์ <span class="mut sm">(คิดค่าหัตถการผู้ช่วย)</span></label><select name="assistantId" id="trAsst" onchange="X.trFeeHint()">${asstOpts(ap ? ap.assistantId || '' : '')}</select><div class="mut sm" id="trFee" style="margin-top:4px"></div></div>
       ${F('บริเวณที่ทำ', 'area', '', 'text', 'full placeholder="เช่น ใบหน้า, กรอบหน้า, รักแร้"')}
       ${F('รายละเอียดการรักษา / พารามิเตอร์', 'detail', '', 'textarea', 'full placeholder="เช่น ค่าพลังงาน, จำนวนช็อต, ยูนิต, เทคนิคที่ใช้"')}
       ${F('ผลการรักษา / คำแนะนำหลังทำ', 'result', '', 'textarea', 'full')}
@@ -3496,7 +3498,7 @@ $('#gsearch').addEventListener('keydown', e => {
 (async function init() {
   if (isDemo()) {
     let d = null; try { d = JSON.parse(lsGet('skn_demo') || 'null'); } catch (e) { }
-    if (!d || !d.Customers || lsGet('skn_demo_v') !== '9') { d = {}; Logic.seed(d, true); lsSet('skn_demo_v', '9'); }
+    if (!d || !d.Customers || lsGet('skn_demo_v') !== '10') { d = {}; Logic.seed(d, true); lsSet('skn_demo_v', '10'); }
     if (!d.Users) d.Users = [
       { username: 'admin', hash: await sha('skn1234'), name: 'ผู้ดูแลระบบ', position: 'ผู้จัดการคลินิก', phone: '', role: 'admin', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
       { username: 'nok', hash: await sha('123456'), name: 'นกน้อย ใจงาม', position: 'พนักงานขาย', phone: '0822222222', role: 'staff', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
