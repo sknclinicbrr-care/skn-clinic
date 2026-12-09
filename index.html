@@ -2,6 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SKN clinic · ระบบประวัติลูกค้า</title>
 <meta name="claude:search" content="Demo of a beauty clinic management web app in Thai with gold and cream styling. A cartoon receptionist pushes in a login card; after signing in you browse a dashboard of 3D charts, a Thai Buddhist-era appointment calendar, customer treatment history, course sales, receipts and inventory. Works like a clinic back-office or CRM.">
@@ -1869,7 +1872,7 @@ V.settings = () => {
     <div class="full" style="margin-top:6px"><h3>ฟุตเตอร์ & ข้อมูลติดต่อ</h3></div>
     ${F('LINE ID (เช่น @sknclinic)', 'lineId', setting('lineId'))}${F('Facebook (ชื่อเพจหรือลิงก์)', 'facebook', setting('facebook'))}
     ${F('เวลาทำการ (ข้อความ)', 'openHours', setting('openHours', 'เปิดทุกวัน 10:00 – 20:00 น.'))}${F('ลิงก์ Google Maps (ถ้าเว้นว่าง ระบบค้นจากที่อยู่)', 'mapUrl', setting('mapUrl'), 'url')}
-    ${F('เวลาเปิด (คำนวณอัตราการใช้ห้อง)', 'openStart', setting('openStart', '10:00'), 'time')}${F('เวลาปิด', 'openEnd', setting('openEnd', '20:00'), 'time')}
+    ${F('เวลาเปิด (คำนวณอัตราการใช้แพทย์/ผู้ช่วย)', 'openStart', setting('openStart', '10:00'), 'time')}${F('เวลาปิด', 'openEnd', setting('openEnd', '20:00'), 'time')}
     ${F('ค่าคอมพนักงานขาย (% ของยอดขาย)', 'salesCommPct', setting('salesCommPct', '3'), 'number')}${F('เป้ายอดขายคลินิกต่อเดือน (บาท)', 'targetClinic', setting('targetClinic', '300000'), 'number')}
     ${F('อายุบริการครั้งเดียว (วัน)', 'oneTimeDays', setting('oneTimeDays', '90'), 'number')}${F('แจ้งเตือนล็อตใกล้หมดอายุล่วงหน้า (วัน)', 'nearExpiryDays', setting('nearExpiryDays', '60'), 'number')}
     <div class="full" style="margin-top:6px"><h3>หน้าเข้าระบบ (แก้ข้อความ/รูปได้ทั้งหมด)</h3><p class="mut sm" style="margin:-6px 0 0">เว้นว่างช่องไหน ระบบจะใช้ข้อความเดิม · ใส่ | เพื่อขึ้นบรรทัดใหม่ในหัวเรื่อง</p></div>
@@ -1918,7 +1921,7 @@ V.settings = () => {
     <p class="sm mut">สถานะปัจจุบัน: ${isDemo() ? '<b>โหมดเดโม</b> (ข้อมูลอยู่ในเบราว์เซอร์นี้)' : '<b style="color:var(--ok)">เชื่อม Google Sheet แล้ว</b>'}${API_URL_DEFAULT ? ' · มี URL ตั้งไว้ในโค้ดแล้ว' : ''}</p>
     ${isDemo() ? '<button class="btn sm danger" onclick="X.clearDemo()">ล้างข้อมูลเดโม</button>' : ''}</div>`;
   }
-  return `<div class="ph"><div><h1>ตั้งค่า</h1></div></div><div class="tabs">${T('clinic', 'ข้อมูลคลินิก')}${T('svc', 'บริการ / หัตถการ')}${T('staff', 'แพทย์ / ผู้ทำ')}${T('room', 'ห้อง')}${T('hol', 'วันหยุดราชการ')}${T('user', 'ผู้ใช้งาน')}${T('conn', 'การเชื่อมต่อ')}</div>${body}`;
+  return `<div class="ph"><div><h1>ตั้งค่า</h1></div></div><div class="tabs">${T('clinic', 'ข้อมูลคลินิก')}${T('svc', 'บริการ / หัตถการ')}${T('staff', 'แพทย์ / ผู้ทำ')}${T('hol', 'วันหยุดราชการ')}${T('user', 'ผู้ใช้งาน')}${T('conn', 'การเชื่อมต่อ')}</div>${body}`;
 };
 function cfgTable(t, cols) {
   const rows = S.db[t].filter(r => r.active !== '0');
@@ -2717,9 +2720,9 @@ function utilization() {
   const t = today(), ym = t.slice(0, 7), open = Logic.toMin(setting('openEnd', '20:00')) - Logic.toMin(setting('openStart', '10:00'));
   const days = +t.slice(8, 10), avail = Math.max(1, open * days);
   const used = { room: {}, staff: {} };
-  S.db.Appointments.filter(a => a.date.slice(0, 7) === ym && a.date <= t && !['ยกเลิก', 'ไม่มา'].includes(a.status)).forEach(a => { const d = N(a.duration) || 30; if (a.roomId) used.room[a.roomId] = (used.room[a.roomId] || 0) + d; if (a.staffId) used.staff[a.staffId] = (used.staff[a.staffId] || 0) + d; });
-  S.db.Treatments.filter(x => x.date.slice(0, 7) === ym && !x.appointmentId).forEach(x => { const d = N((byId('Services', x.serviceId) || {}).duration) || 60; if (x.roomId) used.room[x.roomId] = (used.room[x.roomId] || 0) + d; if (x.staffId) used.staff[x.staffId] = (used.staff[x.staffId] || 0) + d; });
-  return { rooms: actives('Rooms').map(r => [r.name, Math.min(100, (used.room[r.id] || 0) / avail * 100)]), staff: actives('Staff').map(s => [s.name, Math.min(100, (used.staff[s.id] || 0) / avail * 100)]) };
+  S.db.Appointments.filter(a => a.date.slice(0, 7) === ym && a.date <= t && !['ยกเลิก', 'ไม่มา'].includes(a.status)).forEach(a => { const d = N(a.duration) || 30; if (a.assistantId) used.room[a.assistantId] = (used.room[a.assistantId] || 0) + d; if (a.staffId) used.staff[a.staffId] = (used.staff[a.staffId] || 0) + d; });
+  S.db.Treatments.filter(x => x.date.slice(0, 7) === ym && !x.appointmentId).forEach(x => { const d = N((byId('Services', x.serviceId) || {}).duration) || 60; if (x.assistantId) used.room[x.assistantId] = (used.room[x.assistantId] || 0) + d; if (x.staffId) used.staff[x.staffId] = (used.staff[x.staffId] || 0) + d; });
+  return { rooms: actives('Staff').filter(s => /ผู้ช่วย/.test(s.role || '') || used.room[s.id]).map(r => [r.name, Math.min(100, (used.room[r.id] || 0) / avail * 100)]), staff: actives('Staff').filter(s => !/ผู้ช่วย/.test(s.role || '') || used.staff[s.id]).map(s => [s.name, Math.min(100, (used.staff[s.id] || 0) / avail * 100)]) };
 }
 function heat() {
   const from = Logic.addDays(today(), -90), H = []; for (let h = 9; h <= 20; h++) H.push(h);
@@ -2820,7 +2823,7 @@ function insOps() {
   return `<div class="card dcard" style="--k:#7c6cf2;margin-bottom:18px"><h3>ช่วงเวลาที่ลูกค้าหนาแน่น (90 วันล่าสุด) <span class="chip">ยิ่งเข้ม ยิ่งแน่น</span></h3>
     <div class="hm"><div></div>${h.H.map(x => `<div class="hm-h">${x}:00</div>`).join('')}${h.g.map((row, d) => `<div class="hm-d ${d === 0 || d === 6 ? 'red' : ''}">${TDS[d]}</div>${row.map((v, i) => cell(v, d, i)).join('')}`).join('')}</div>
     <p class="mut sm" style="margin:10px 0 0">💡 ช่วงสีอ่อนคือช่วงว่าง ใช้จัดโปรโมชันหรือจัดเวรพนักงานได้</p></div>
-  <div class="grid g2" style="margin-bottom:18px"><div class="card dcard" style="--k:#20c3a6"><h3>อัตราการใช้ห้อง เดือนนี้</h3><div id="cRoom"></div></div><div class="card dcard" style="--k:#f2557a"><h3>อัตราการใช้แพทย์/ผู้ทำ เดือนนี้</h3><div id="cDoc"></div></div></div>
+  <div class="grid g2" style="margin-bottom:18px"><div class="card dcard" style="--k:#20c3a6"><h3>อัตราการใช้ผู้ช่วยแพทย์ เดือนนี้</h3><div id="cRoom"></div></div><div class="card dcard" style="--k:#f2557a"><h3>อัตราการใช้แพทย์/ผู้ทำ เดือนนี้</h3><div id="cDoc"></div></div></div>
   <div class="grid g2"><div class="card dcard" style="--k:#f7b733"><h3>ไม่มาตามนัด แยกตามช่องทาง <span class="chip">รวม ${ns.rate.toFixed(1)}%</span></h3><div id="cNsSrc"></div></div><div class="card dcard" style="--k:#c06cf0"><h3>ไม่มาตามนัด แยกตามบริการ</h3><div id="cNsSvc"></div></div></div>`;
 }
 AF.ins_fin = () => {
@@ -3016,7 +3019,7 @@ const GUIDE = [
   { id: 'start', ic: 'star', c: '#f7b733', t: 'เริ่มต้นใช้งานวันแรก (Checklist)', sum: 'ทำตาม 8 ขั้นนี้ครั้งเดียว ระบบพร้อมใช้ทั้งคลินิก', steps: [
     ['ใส่ข้อมูลคลินิก', 'ตั้งค่า → ข้อมูลคลินิก: ชื่อคลินิก ที่อยู่ เบอร์โทร เลขผู้เสียภาษี (ขึ้นในใบเสร็จ) LINE Facebook เวลาทำการ ลิงก์ Google Maps → ข้อมูลเหล่านี้จะแสดงที่ฟุตเตอร์ทุกหน้าและในใบเสร็จ', 'settings', 'clinic'],
     ['เพิ่มแพทย์ / ผู้ช่วยแพทย์', 'ตั้งค่า → แพทย์ / ผู้ทำ → ปุ่ม “เพิ่ม” ใส่ชื่อ ตำแหน่ง (เลือก “ผู้ช่วยแพทย์” สำหรับผู้ช่วย) และเบอร์โทร', 'settings', 'staff'],
-    ['เพิ่มห้องหัตถการ', 'ตั้งค่า → ห้อง → เพิ่มห้อง ระบบจะใช้กันการจองห้องซ้อนเวลา และคำนวณอัตราการใช้ห้อง', 'settings', 'room'],
+    ['ตั้งค่ามือแพทย์ / ผู้ช่วยแพทย์', 'ตั้งค่า → บริการ / หัตถการ → แก้ไขแต่ละบริการ ใส่ “ค่ามือแพทย์ต่อครั้ง” และ “ค่ามือผู้ช่วยแพทย์ต่อครั้ง” ระบบจะคิดค่าหัตถการให้อัตโนมัติเมื่อบันทึกการรักษา', 'settings', 'svc'],
     ['สร้างรายการบริการ / หัตถการ', 'ตั้งค่า → บริการ / หัตถการ: ใส่ราคา เวลาโดยประมาณ (นาที) ค่ามือแพทย์ต่อครั้ง ค่ามือผู้ช่วยแพทย์ต่อครั้ง และ “รอบทำซ้ำ (วัน)” เช่น Botox 120 วัน ระบบจะเตือนให้โทรตามเมื่อถึงรอบ', 'settings', 'svc'],
     ['สร้างคอร์ส + อัปโหลดรูปปก', 'เมนูคอร์สความงาม → สร้างคอร์ส: เลือกบริการที่อยู่ในคอร์ส จำนวนครั้ง ราคา อายุคอร์ส (วัน) → กดที่กรอบรูปบนการ์ดเพื่ออัปโหลดรูปปก', 'courses'],
     ['รับยา / สินค้าเข้าคลัง', 'เมนูคลังยา / สินค้า → รับเข้า: ใส่ล็อต วันหมดอายุ จำนวน และต้นทุนรวม → ระบบคิดต้นทุนต่อหน่วยให้อัตโนมัติ (ใช้คำนวณกำไรต่อบริการ)', 'inventory'],
@@ -3025,15 +3028,15 @@ const GUIDE = [
   { id: 'dash', ic: 'home', c: '#7c6cf2', t: 'ภาพรวมคลินิก (แดชบอร์ด)', sum: 'เห็นทุกตัวเลขสำคัญของคลินิกในหน้าเดียว แบ่ง 5 แท็บ', feat: [
     'แท็บภาพรวม: ลูกค้าวันนี้ นัดวันนี้ รายรับวันนี้/เดือนนี้ (เทียบเดือนก่อน) ลูกค้าใหม่ คอร์สคงค้าง กราฟรายรับ 7 วัน/30 วัน/12 เดือน สัดส่วนรายรับ นัด 7 วันข้างหน้า วงแหวนเป้ายอดขาย และรายชื่อที่ต้องโทรตาม',
     'แท็บลูกค้า: รายชื่อโทรติดตาม 4 กลุ่ม (หายไป >60 วัน · คอร์สใกล้หมดอายุ · ถึงรอบทำซ้ำ · วันเกิดเดือนนี้) กดโทรหรือกดนัดได้ทันที, ลูกค้าใหม่ vs ลูกค้าเก่า, อัตรากลับมาซื้อซ้ำ, ยอดเฉลี่ย/ลูกค้า, ช่องทางที่รู้จัก → ยอดขายจริง, VIP 10 อันดับ',
-    'แท็บการดำเนินงาน: Heatmap วัน×ชั่วโมงที่ลูกค้าแน่น (ใช้จัดเวร/จัดโปร), อัตราการใช้ห้องและแพทย์ (คิดจากเวลาเปิด-ปิดที่ตั้งไว้), อัตราไม่มาตามนัดแยกตามช่องทางและบริการ',
+    'แท็บการดำเนินงาน: Heatmap วัน×ชั่วโมงที่ลูกค้าแน่น (ใช้จัดเวร/จัดโปร), อัตราการใช้แพทย์และผู้ช่วยแพทย์ (คิดจากเวลาเปิด-ปิดที่ตั้งไว้), อัตราไม่มาตามนัดแยกตามช่องทางและบริการ',
     'แท็บการเงิน (แอดมินเท่านั้น): มูลค่าคอร์สคงค้าง (เงินที่รับมาแล้วแต่ยังไม่ได้ให้บริการ), เป้ายอดขายรายคน, ต้นทุนยา + ค่ามือ + กำไรต่อบริการ, ค่าคอมพนักงานขาย, ค่ามือแพทย์',
     'แท็บ Before / After: คลังรูปก่อน-หลังจากบันทึกการรักษา กดดูรายละเอียดเคสได้'], how: [
     'กราฟทุกอันกดปุ่มด้านบนเพื่อสลับ 5 แบบ (แท่งตั้ง แท่งนอน วงกลม โดนัท เรดาร์) ระบบจำแบบที่เลือกไว้',
     'ชี้เมาส์ที่แท่ง/ชิ้นเพื่อดูยอด · กดที่ป้ายสี (legend) เพื่อล็อกไฮไลต์ · กดซ้ำเพื่อยกเลิก',
     'กดการ์ดตัวเลข (KPI) เพื่อกระโดดไปแท็บ/หน้าที่เกี่ยวข้อง'] , go: 'dashboard' },
   { id: 'ap', ic: 'cal', c: '#f2557a', t: 'นัดหมาย (ปฏิทินพุทธศักราช)', sum: 'ปฏิทินรายเดือน ไฮไลต์เสาร์-อาทิตย์และวันหยุดราชการ กันนัดซ้อน', how: [
-    'กดปุ่ม + บนช่องวันที่ หรือปุ่ม “เพิ่มนัด” → เลือกลูกค้า บริการ แพทย์ ห้อง วัน-เวลา ระยะเวลา',
-    'ระบบตรวจอัตโนมัติ: ถ้าแพทย์หรือห้องถูกจองช่วงเวลาเดียวกัน จะแจ้งเตือนและไม่ให้บันทึก',
+    'กดปุ่ม + บนช่องวันที่ หรือปุ่ม “เพิ่มนัด” → เลือกลูกค้า บริการ แพทย์ / ผู้ทำ ผู้ช่วยแพทย์ วัน-เวลา ระยะเวลา',
+    'ระบบตรวจอัตโนมัติ: ถ้าแพทย์หรือผู้ช่วยแพทย์ถูกจองช่วงเวลาเดียวกัน (แม้สลับบทบาท) จะแจ้งเตือนและไม่ให้บันทึก',
     'เปลี่ยนสถานะนัด: นัดแล้ว → มาแล้ว / เสร็จ / ไม่มา / ยกเลิก (สถานะ “ไม่มา” ใช้คำนวณอัตรา No-show)',
     'กดนัดที่ “มาแล้ว” เพื่อบันทึกการรักษาต่อได้ทันที'], add: [
     'เพิ่ม/แก้วันหยุดคลินิกหรือวันหยุดราชการ: ตั้งค่า → วันหยุด (วันหยุดจะเป็นสีแดงในปฏิทิน)'], go: 'appointments' },
@@ -3066,7 +3069,7 @@ const GUIDE = [
   { id: 'rep', ic: 'chart', c: '#f2557a', t: 'รายงาน (แอดมิน)', sum: 'รายงานรายรับตามช่วงวัน ช่องทางชำระ ประเภทรายการ', how: ['เลือกช่วงวันที่ → ดูยอดรวม กราฟ และตาราง → พิมพ์หรือบันทึกเป็น PDF จากเบราว์เซอร์'], go: 'reports' },
   { id: 'set', ic: 'gear', c: '#a99260', t: 'ตั้งค่าระบบ', sum: 'ศูนย์รวมการตั้งค่าทั้งหมด (แอดมินแก้ได้)', feat: [
     'ข้อมูลคลินิก: ชื่อ ที่อยู่ เบอร์ LINE Facebook เวลาทำการ ลิงก์แผนที่ (แสดงที่ฟุตเตอร์), เวลาเปิด-ปิด, % ค่าคอม, เป้ายอดขาย, รูปและข้อความหน้าเข้าสู่ระบบ',
-    'บริการ / หัตถการ · แพทย์ / ผู้ทำ · ห้อง · วันหยุด · ผู้ใช้งาน · การเชื่อมต่อ Google Sheet'], go: 'settings' },
+    'บริการ / หัตถการ · แพทย์ / ผู้ทำ / ผู้ช่วยแพทย์ · วันหยุด · ผู้ใช้งาน · การเชื่อมต่อ Google Sheet'], go: 'settings' },
   { id: 'role', ic: 'users', c: '#7c6cf2', t: 'สิทธิ์ผู้ใช้งาน (แอดมิน vs พนักงาน)', table: [
     ['ฟังก์ชัน', 'แอดมิน', 'พนักงาน'],
     ['นัดหมาย / ลูกค้า / บันทึกการรักษา', '✅', '✅'], ['ขาย / รับชำระเงิน', '✅ เลือกผู้ขายแทนได้', '✅ ยอดเป็นของตัวเอง'],
@@ -3187,6 +3190,21 @@ const PT = {
   }
 };
 (function () { const ap = applyPills; applyPills = function () { ap.apply(this, arguments); PT.nav(); }; })();
+
+/* ======================= อัปเดตเวอร์ชันอัตโนมัติ (กันเบราว์เซอร์จำหน้าเก่า) ======================= */
+const BUILD_ID = '20261209151207';
+(function autoUpdate() {
+  if (!/^https?:/.test(location.protocol)) return;
+  const check = () => fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j || !j.v || j.v === BUILD_ID) return;
+    if (sessionStorage.getItem('skn_upd') === j.v) return; // กันรีโหลดวน
+    sessionStorage.setItem('skn_upd', j.v);
+    try { toast('มีเวอร์ชันใหม่ กำลังอัปเดตหน้า…'); } catch (e) { }
+    setTimeout(() => location.replace(location.pathname + '?v=' + j.v + location.hash), 900);
+  }).catch(() => { });
+  check(); setInterval(check, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+})();
 
 /* ======================= DEMO AUTH (โหมดเดโม: ผู้ใช้เก็บในเบราว์เซอร์) ======================= */
 async function sha(t) {
