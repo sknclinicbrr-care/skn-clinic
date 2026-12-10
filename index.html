@@ -906,6 +906,11 @@ body.cur-idle,body.cur-idle *{cursor:none!important}
 .shop-pick{padding:12px;border-radius:14px;background:linear-gradient(160deg,#eef6ff,#fff);border:1px dashed #9cc4ee}
 .shop-pick select{border-color:#9cc4ee}
 
+/* ===== ตารางค่ามือ ===== */
+.fee-t tr.fee-sub td{background:linear-gradient(90deg,#fbf6ec,#fff);border-top:1px dashed #e3d3b0;color:#6b5a35;font-weight:500}
+.fee-t tr.fee-sub td:last-child b{color:#a07c2c;font-size:15px}
+#rp h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
 </style>
 </head>
 <body>
@@ -1281,7 +1286,7 @@ var Logic = (function () {
       var r4 = T('save', { table: 'Rooms', record: { name: 'ห้องเลเซอร์ 2', active: '1' } });
       var a1 = T('save', { table: 'Staff', record: { name: 'คุณแพรวา ช่วยดี', role: 'ผู้ช่วยแพทย์', active: '1' } }), a2 = T('save', { table: 'Staff', record: { name: 'คุณนิวัติ ใส่ใจ', role: 'ผู้ช่วยแพทย์', active: '1' } });
       var AST = [a1 ? a1.id : 'ST3', a2 ? a2.id : 'ST3'], AFEE = { SV1: 80, SV2: 150, SV3: 300, SV4: 200, SV5: 300, SV6: 100 };
-      db.Services.forEach(function (sv) { if (AFEE[sv.id] != null) sv.assistantFee = String(AFEE[sv.id]); });
+      db.Services.forEach(function (sv) { if (AFEE[sv.id] != null) sv.assistantFee = String(AFEE[sv.id]); sv.commission = ''; });
       var DOC = ['ST1', 'ST2', s4 ? s4.id : 'ST1'], NUR = ['ST3', s5 ? s5.id : 'ST3'], LASR = ['RM2', r4 ? r4.id : 'RM2'];
       T('receive', { productId: 'PD1', lotNo: 'BT2609', qty: 6000, expDate: addDays(today, 540), cost: 90000 });
       T('receive', { productId: 'PD2', lotNo: 'HA2609', qty: 120, expDate: addDays(today, 600), cost: 360000 });
@@ -1726,6 +1731,10 @@ function sessionNo(t) {
   return `(ครั้งที่ ${list.indexOf(t) + 1}/${it ? it.total : '?'})`;
 }
 function photoLinks(t) { return [t.photoBefore ? `<a class="lnk" target="_blank" rel="noopener" href="${esc(t.photoBefore)}">รูปก่อนทำ ↗</a>` : '', t.photoAfter ? `<a class="lnk" target="_blank" rel="noopener" href="${esc(t.photoAfter)}">รูปหลังทำ ↗</a>` : ''].filter(Boolean).join(' · '); }
+/* ค่ามือ: แพทย์ = % ของราคาหัตถการ (ตั้งค่าได้) หรือยอดคงที่ถ้าบริการตั้งไว้ · ผู้ช่วย = ยอดต่อครั้งของบริการ */
+function trValue(x) { const cc = x.customerCourseId && byId('CustomerCourses', x.customerCourseId); return cc ? ccUnitValue(cc) : N((byId('Services', x.serviceId) || {}).price); }
+function docFee(x) { const sv = byId('Services', x.serviceId) || {}; return N(sv.commission) > 0 ? N(sv.commission) : trValue(x) * N(setting('doctorFeePct', '10')) / 100; }
+function asstFee(x) { return x.assistantId ? N((byId('Services', x.serviceId) || {}).assistantFee) : 0; }
 function apAsst(a) { return a.assistantId ? 'ผู้ช่วย ' + nm('Staff', a.assistantId) : (a.roomId ? nm('Rooms', a.roomId) : 'ไม่มีผู้ช่วย'); }
 function asstOpts(sel) {
   const st = actives('Staff').slice().sort((a, b) => (/ผู้ช่วย/.test(b.role) ? 1 : 0) - (/ผู้ช่วย/.test(a.role) ? 1 : 0));
@@ -1862,11 +1871,23 @@ V.reports = () => {
     body = `<div id="rp" class="card"><p class="mut" style="margin-top:0">คอร์สที่ลูกค้ายังใช้ไม่ครบ ${act.length} คอร์ส · รวม ${act.reduce((s, x) => s + ccRemain(x), 0)} ครั้ง (เรียงตามวันหมดอายุ)</p>${act.length ? `<div class="tw"><table class="t"><tr><th>ลูกค้า</th><th>เบอร์โทร</th><th>คอร์ส</th><th>คงเหลือ</th><th>ซื้อเมื่อ</th><th>หมดอายุ</th></tr>
     ${act.map(x => { const c = byId('Customers', x.customerId) || {}; return `<tr><td><a class="lnk" href="#/customer/${x.customerId}">${esc(c.name)}</a></td><td>${esc(c.phone)}</td><td>${esc(x.name)}<div class="mut sm">${ccItems(x).map(i => esc(i.name) + ' ' + (N(i.total) - N(i.used)) + '/' + N(i.total)).join(', ')}</div></td><td>${ccRemain(x)} ครั้ง</td><td>${dTH(x.purchaseDate)}</td><td class="${x.expireDate <= Logic.addDays(today(), 30) ? 'red' : ''}">${dTH(x.expireDate)}</td></tr>`; }).join('')}</table></div>` : empty('ไม่มีคอร์สคงค้าง')}</div>`;
   } else {
-    const trs = S.db.Treatments.filter(x => x.date >= S.rFrom && x.date <= S.rTo);
-    const g = {}; trs.forEach(x => { const k = x.staffId || '-'; g[k] = g[k] || {}; g[k][x.serviceName] = (g[k][x.serviceName] || 0) + 1; });
-    body = `${range}<div id="rp" class="card">${Object.keys(g).length ? `<table class="t"><tr><th>ผู้ทำ</th><th>บริการ</th><th class="num">จำนวนครั้ง</th></tr>${Object.keys(g).map(k => Object.keys(g[k]).map((s, i) => `<tr><td>${i ? '' : '<b>' + esc(nm('Staff', k)) + '</b>'}</td><td>${esc(s)}</td><td class="num">${g[k][s]}</td></tr>`).join('')).join('')}<tfoot><tr><td colspan="2">รวม</td><td class="num">${trs.length}</td></tr></tfoot></table>` : empty('ไม่มีการรักษาในช่วงนี้')}</div>`;
+    const trs = S.db.Treatments.filter(x => x.date >= S.rFrom && x.date <= S.rTo), pct = N(setting('doctorFeePct', '10'));
+    const g = {}, ga = {}, add = (m, k, s, val, fee) => { const r = ((m[k] = m[k] || {})[s] = m[k][s] || { n: 0, val: 0, fee: 0 }); r.n++; r.val += val; r.fee += fee; };
+    trs.forEach(x => { const s = x.serviceName || nm('Services', x.serviceId), v = trValue(x); add(g, x.staffId || '-', s, v, docFee(x)); if (x.assistantId) add(ga, x.assistantId, s, v, asstFee(x)); });
+    const sum = (m, f) => Object.values(m).reduce((a, o) => a + Object.values(o).reduce((b, r) => b + r[f], 0), 0);
+    const tbl = (m, who, feeL) => `<div class="tw"><table class="t fee-t"><tr><th>${who}</th><th>บริการ / หัตถการ</th><th class="num">จำนวนครั้ง</th><th class="num">ยอดหัตถการ</th><th class="num">${feeL}</th></tr>${Object.keys(m).sort((a, b) => Object.values(m[b]).reduce((s, r) => s + r.fee, 0) - Object.values(m[a]).reduce((s, r) => s + r.fee, 0)).map(k => { const rows = Object.entries(m[k]), n = rows.reduce((s, [, r]) => s + r.n, 0), v = rows.reduce((s, [, r]) => s + r.val, 0), f = rows.reduce((s, [, r]) => s + r.fee, 0);
+      return rows.map(([s, r], i) => `<tr><td>${i ? '' : '<b>' + esc(nm('Staff', k)) + '</b>'}</td><td>${esc(s)}</td><td class="num">${r.n}</td><td class="num">${money(r.val)}</td><td class="num">${money(r.fee)}</td></tr>`).join('') + `<tr class="fee-sub"><td></td><td>รวม ${esc(nm('Staff', k))}</td><td class="num">${n}</td><td class="num">${money(v)}</td><td class="num"><b>฿${money(f)}</b></td></tr>`; }).join('')}
+      <tfoot><tr><td colspan="2">รวมทั้งหมด</td><td class="num">${Object.values(m).reduce((a, o) => a + Object.values(o).reduce((b, r) => b + r.n, 0), 0)}</td><td class="num">${money(sum(m, 'val'))}</td><td class="num">฿${money(sum(m, 'fee'))}</td></tr></tfoot></table></div>`;
+    body = `${range}<div id="rp">${trs.length ? `<div class="kpis kpis4" style="margin-bottom:18px">
+      <div class="card kpi" style="--k:#3aa0ff"><div class="ic">${I.spark}</div><div class="l">จำนวนหัตถการ</div><div class="v"><span data-cu="${trs.length}">0</span><small>ครั้ง</small></div></div>
+      <div class="card kpi" style="--k:#7c6cf2"><div class="ic">${I.coins}</div><div class="l">ยอดหัตถการรวม</div><div class="v">฿<span data-cu="${Math.round(sum(g, 'val'))}">0</span></div></div>
+      <div class="card kpi" style="--k:#f2557a"><div class="ic">${I.users}</div><div class="l">ค่ามือแพทย์รวม</div><div class="v">฿<span data-cu="${Math.round(sum(g, 'fee'))}">0</span></div><div class="mut sm">คิด ${pct}% ของราคาหัตถการ</div></div>
+      <div class="card kpi" style="--k:#20c3a6"><div class="ic">${I.heart}</div><div class="l">ค่ามือผู้ช่วยแพทย์รวม</div><div class="v">฿<span data-cu="${Math.round(sum(ga, 'fee'))}">0</span></div></div></div>
+      <div class="card" style="margin-bottom:18px"><h3>ค่ามือแพทย์ / ผู้ทำ <span class="chip">${pct}% ของราคาหัตถการ</span>${isAdmin() ? ` <button class="btn sm" style="margin-left:auto" onclick="X.setDocPct()">ปรับ %</button>` : ''}</h3>${tbl(g, 'แพทย์ / ผู้ทำ', 'ค่ามือแพทย์')}
+      <p class="mut sm" style="margin:8px 0 0">ยอดหัตถการ = ราคาบริการครั้งเดียว หรือ ราคาคอร์สที่ลูกค้าจ่าย ÷ จำนวนครั้งในคอร์ส · ถ้าบริการใดตั้ง "ค่ามือแพทย์แบบคงที่" ไว้ จะใช้ยอดคงที่แทน %</p></div>
+      <div class="card"><h3>ค่ามือผู้ช่วยแพทย์</h3>${Object.keys(ga).length ? tbl(ga, 'ผู้ช่วยแพทย์', 'ค่ามือผู้ช่วย') : empty('ไม่มีการบันทึกผู้ช่วยแพทย์ในช่วงนี้')}</div>` : `<div class="card">${empty('ไม่มีการรักษาในช่วงนี้')}</div>`}</div>`;
   }
-  return `<div class="ph"><div><h1>${({ rev: 'รายงานรายรับ', out: 'รายงานคอร์สคงค้าง', staff: 'รายงานผลงานผู้ทำ' })[tab]}</h1></div></div><div class="tabs">${T('rev', 'รายรับ')}${T('out', 'คอร์สคงค้าง')}${T('staff', 'ผลงานแพทย์ / ผู้ทำ')}</div>${body}`;
+  return `<div class="ph"><div><h1>${({ rev: 'รายงานรายรับ', out: 'รายงานคอร์สคงค้าง', staff: 'รายงานผลงาน & ค่ามือแพทย์' })[tab]}</h1></div></div><div class="tabs">${T('rev', 'รายรับ')}${T('out', 'คอร์สคงค้าง')}${T('staff', 'ผลงาน & ค่ามือแพทย์')}</div>${body}`;
 };
 
 /* ---------- settings ---------- */
@@ -1880,7 +1901,7 @@ V.settings = () => {
     ${F('LINE ID (เช่น @sknclinic)', 'lineId', setting('lineId'))}${F('Facebook (ชื่อเพจหรือลิงก์)', 'facebook', setting('facebook'))}
     ${F('เวลาทำการ (ข้อความ)', 'openHours', setting('openHours', 'เปิดทุกวัน 10:00 – 20:00 น.'))}${F('ลิงก์ Google Maps (ถ้าเว้นว่าง ระบบค้นจากที่อยู่)', 'mapUrl', setting('mapUrl'), 'url')}
     ${F('เวลาเปิด (คำนวณอัตราการใช้แพทย์/ผู้ช่วย)', 'openStart', setting('openStart', '10:00'), 'time')}${F('เวลาปิด', 'openEnd', setting('openEnd', '20:00'), 'time')}
-    ${F('ค่าคอมพนักงานขาย (% ของยอดขาย)', 'salesCommPct', setting('salesCommPct', '3'), 'number')}${F('เป้ายอดขายคลินิกต่อเดือน (บาท)', 'targetClinic', setting('targetClinic', '300000'), 'number')}
+    ${F('ค่ามือแพทย์ (% ของราคาหัตถการ)', 'doctorFeePct', setting('doctorFeePct', '10'), 'number')}${F('ค่าคอมพนักงานขาย (% ของยอดขาย)', 'salesCommPct', setting('salesCommPct', '3'), 'number')}${F('เป้ายอดขายคลินิกต่อเดือน (บาท)', 'targetClinic', setting('targetClinic', '300000'), 'number')}
     ${F('อายุบริการครั้งเดียว (วัน)', 'oneTimeDays', setting('oneTimeDays', '90'), 'number')}${F('แจ้งเตือนล็อตใกล้หมดอายุล่วงหน้า (วัน)', 'nearExpiryDays', setting('nearExpiryDays', '60'), 'number')}
     <div class="full" style="margin-top:6px"><h3>หน้าเข้าระบบ (แก้ข้อความ/รูปได้ทั้งหมด)</h3><p class="mut sm" style="margin:-6px 0 0">เว้นว่างช่องไหน ระบบจะใช้ข้อความเดิม · ใส่ | เพื่อขึ้นบรรทัดใหม่ในหัวเรื่อง</p></div>
     ${F('หัวเรื่องบนรูป', 'loginTagline', setting('loginTagline', 'งามอย่างมั่นใจ | ดูแลด้วยหัวใจ'), 'text', 'full')}
@@ -1891,7 +1912,7 @@ V.settings = () => {
     <div class="full"><button type="button" class="btn" onclick="X.previewLogin()">👁️ ดูตัวอย่างหน้าเข้าระบบ</button></div></div>
     <button class="btn pri" style="margin-top:16px" onclick="X.saveClinic(this)" ${isAdmin() ? '' : 'disabled'}>บันทึก</button>${isAdmin() ? '' : '<span class="mut sm"> เฉพาะผู้ดูแลระบบ</span>'}</div>`;
   } else if (tab === 'svc') {
-    body = cfgTable('Services', [['code', 'รหัส'], ['name', 'ชื่อบริการ / หัตถการ'], ['category', 'หมวดหมู่'], ['price', 'ราคา', 'num'], ['duration', 'เวลา (นาที)', 'num'], ['commission', 'ค่ามือแพทย์', 'num'], ['assistantFee', 'ค่ามือผู้ช่วย', 'num'], ['repeatDays', 'รอบทำซ้ำ (วัน)', 'num']]);
+    body = cfgTable('Services', [['code', 'รหัส'], ['name', 'ชื่อบริการ / หัตถการ'], ['category', 'หมวดหมู่'], ['price', 'ราคา', 'num'], ['duration', 'เวลา (นาที)', 'num'], ['commission', 'ค่ามือแพทย์ (คงที่)', 'num'], ['assistantFee', 'ค่ามือผู้ช่วย', 'num'], ['repeatDays', 'รอบทำซ้ำ (วัน)', 'num']]);
   } else if (tab === 'staff') {
     body = cfgTable('Staff', [['name', 'ชื่อ'], ['role', 'ตำแหน่ง'], ['phone', 'เบอร์โทร']]);
   } else if (tab === 'room') {
@@ -1936,7 +1957,7 @@ function cfgTable(t, cols) {
   ${rows.map(r => `<tr>${cols.map(c => `<td class="${c[2] || ''}">${c[0] === 'price' ? money(r[c[0]]) : esc(r[c[0]])}</td>`).join('')}<td style="white-space:nowrap">${isAdmin() ? `<button class="btn sm" onclick="X.cfgForm('${t}','${r.id}')">${I.edit}</button> <button class="btn sm danger" onclick="X.cfgDel('${t}','${r.id}')">ปิดใช้</button>` : ''}</td></tr>`).join('')}</table></div>` : empty('ยังไม่มีข้อมูล')}</div>`;
 }
 const CFG = {
-  Services: r => F('รหัส', 'code', r.code) + F('ชื่อบริการ / หัตถการ', 'name', r.name, 'text', 'required') + F('หมวดหมู่', 'category', r.category, 'select:' + optList(['ทรีตเมนต์หน้า', 'เลเซอร์', 'ยกกระชับ', 'โบท็อกซ์', 'ฟิลเลอร์', 'ร้อยไหม', 'ผิวกาย', 'อื่นๆ'], r.category)) + F('ราคา (บาท)', 'price', r.price, 'number') + F('เวลาโดยประมาณ (นาที)', 'duration', r.duration, 'number') + F('ค่ามือแพทย์/ผู้ทำ ต่อครั้ง (บาท)', 'commission', r.commission, 'number') + F('ค่ามือผู้ช่วยแพทย์ ต่อครั้ง (บาท)', 'assistantFee', r.assistantFee, 'number') + F('รอบทำซ้ำ (วัน) — ใช้เตือนโทรตาม', 'repeatDays', r.repeatDays, 'number'),
+  Services: r => F('รหัส', 'code', r.code) + F('ชื่อบริการ / หัตถการ', 'name', r.name, 'text', 'required') + F('หมวดหมู่', 'category', r.category, 'select:' + optList(['ทรีตเมนต์หน้า', 'เลเซอร์', 'ยกกระชับ', 'โบท็อกซ์', 'ฟิลเลอร์', 'ร้อยไหม', 'ผิวกาย', 'อื่นๆ'], r.category)) + F('ราคา (บาท)', 'price', r.price, 'number') + F('เวลาโดยประมาณ (นาที)', 'duration', r.duration, 'number') + F('ค่ามือแพทย์แบบคงที่ (บาท) — เว้นว่าง = คิด % อัตโนมัติ', 'commission', r.commission, 'number') + F('ค่ามือผู้ช่วยแพทย์ ต่อครั้ง (บาท)', 'assistantFee', r.assistantFee, 'number') + F('รอบทำซ้ำ (วัน) — ใช้เตือนโทรตาม', 'repeatDays', r.repeatDays, 'number'),
   Staff: r => F('ชื่อ - นามสกุล', 'name', r.name, 'text', 'required') + F('ตำแหน่ง', 'role', r.role, 'select:' + optList(['แพทย์', 'ผู้ช่วยแพทย์', 'พยาบาล', 'บิวตี้เทอราพิสต์', 'ผู้ช่วย', 'พนักงานขาย', 'อื่นๆ'], r.role)) + F('เบอร์โทร', 'phone', r.phone),
   Rooms: r => F('ชื่อห้อง', 'name', r.name, 'text', 'required full'),
   Holidays: r => F('วันที่', 'date', r.date, 'date') + F('ชื่อวันหยุด', 'name', r.name, 'text', 'required')
@@ -2748,15 +2769,15 @@ function profit(ym) {
     const cc = x.customerCourseId && byId('CustomerCourses', x.customerCourseId);
     const rev = cc ? ccUnitValue(cc) : N(sv.price);
     const cost = Logic.pj(x.products, []).reduce((s, p) => s + N(p.qty) * unitCostOf(p.productId), 0);
-    const fee = N(sv.commission) + (x.assistantId ? N(sv.assistantFee) : 0);
+    const fee = docFee(x) + asstFee(x);
     const g = by[k] = by[k] || { k, n: 0, rev: 0, cost: 0, fee: 0 }; g.n++; g.rev += rev; g.cost += cost; g.fee += fee;
   });
   return Object.values(by).map(g => Object.assign(g, { prof: g.rev - g.cost - g.fee })).sort((a, b) => b.prof - a.prof);
 }
 function commissions(ym) {
   const pct = N(setting('salesCommPct', '3')), d = ssData(ym, 'all', '', '');
-  const doc = {}, ast = {}; S.db.Treatments.filter(x => x.date.slice(0, 7) === ym).forEach(x => { const sv = byId('Services', x.serviceId) || {}, k = x.staffId || '-'; doc[k] = doc[k] || { n: 0, fee: 0 }; doc[k].n++; doc[k].fee += N(sv.commission);
-    if (x.assistantId) { const a = x.assistantId; ast[a] = ast[a] || { n: 0, fee: 0 }; ast[a].n++; ast[a].fee += N(sv.assistantFee); } });
+  const doc = {}, ast = {}; S.db.Treatments.filter(x => x.date.slice(0, 7) === ym).forEach(x => { const sv = byId('Services', x.serviceId) || {}, k = x.staffId || '-'; doc[k] = doc[k] || { n: 0, fee: 0 }; doc[k].n++; doc[k].fee += docFee(x);
+    if (x.assistantId) { const a = x.assistantId; ast[a] = ast[a] || { n: 0, fee: 0 }; ast[a].n++; ast[a].fee += asstFee(x); } });
   const L = m => Object.entries(m).map(([k, v]) => ({ name: nm('Staff', k), n: v.n, fee: v.fee })).sort((a, b) => b.fee - a.fee);
   return { pct, sales: d.rank.map(g => ({ name: g.name, k: g.k, total: g.total, comm: g.total * pct / 100 })), doctors: L(doc), assistants: L(ast) };
 }
@@ -2856,7 +2877,7 @@ function insFin() {
     <p class="mut sm">รายได้ต่อครั้ง = ราคาคอร์สที่ลูกค้าจ่าย ÷ จำนวนครั้ง · ต้นทุนยา = จำนวนที่ใช้ × ต้นทุนต่อหน่วยของล็อต · ค่ามือตั้งได้ที่ ตั้งค่า → บริการ / หัตถการ</p></div>
   <div class="grid g2"><div class="card dcard" style="--k:#3aa0ff"><h3>ค่าคอมพนักงานขาย (${cm.pct}% ของยอดขาย) <button class="btn sm" style="margin-left:auto" onclick="X.setComm()">ปรับ %</button></h3>
       ${cm.sales.length ? `<table class="t"><tr><th>พนักงาน</th><th class="num">ยอดขาย</th><th class="num">ค่าคอม</th></tr>${cm.sales.map(s => `<tr><td>${esc(s.name)}</td><td class="num">${money(s.total)}</td><td class="num"><b>${money(s.comm)}</b></td></tr>`).join('')}<tfoot><tr><td>รวม</td><td class="num">${money(cm.sales.reduce((a, s) => a + s.total, 0))}</td><td class="num">${money(cm.sales.reduce((a, s) => a + s.comm, 0))}</td></tr></tfoot></table>` : empty('ไม่มียอดขาย')}</div>
-    <div class="card dcard" style="--k:#f2557a"><h3>ค่ามือแพทย์ / ผู้ทำ</h3>
+    <div class="card dcard" style="--k:#f2557a"><h3>ค่ามือแพทย์ / ผู้ทำ (${setting('doctorFeePct', '10')}% ของราคาหัตถการ) <button class="btn sm" style="margin-left:auto" onclick="X.setDocPct()">ปรับ %</button></h3>
       ${cm.doctors.length ? `<table class="t"><tr><th>แพทย์/ผู้ทำ</th><th class="num">จำนวนครั้ง</th><th class="num">ค่ามือ</th></tr>${cm.doctors.map(s => `<tr><td>${esc(s.name)}</td><td class="num">${s.n}</td><td class="num"><b>${money(s.fee)}</b></td></tr>`).join('')}<tfoot><tr><td>รวม</td><td class="num">${cm.doctors.reduce((a, s) => a + s.n, 0)}</td><td class="num">${money(cm.doctors.reduce((a, s) => a + s.fee, 0))}</td></tr></tfoot></table>` : empty('ไม่มีการรักษา')}</div></div>
   <div class="card dcard" style="--k:#20c3a6;margin-top:18px"><h3>ค่าหัตถการผู้ช่วยแพทย์ · ${ymTH(ym)}</h3>
     ${cm.assistants.length ? `<table class="t"><tr><th>ผู้ช่วยแพทย์</th><th class="num">จำนวนครั้ง</th><th class="num">ค่าหัตถการ</th></tr>${cm.assistants.map(s => `<tr><td>${esc(s.name)}</td><td class="num">${s.n}</td><td class="num"><b>${money(s.fee)}</b></td></tr>`).join('')}<tfoot><tr><td>รวม</td><td class="num">${cm.assistants.reduce((a, s) => a + s.n, 0)}</td><td class="num">${money(cm.assistants.reduce((a, s) => a + s.fee, 0))}</td></tr></tfoot></table>` : empty('ยังไม่มีการบันทึกผู้ช่วยแพทย์ในเดือนนี้')}
@@ -2875,6 +2896,7 @@ X.setTarget = async k => {
   const v = await askText('ตั้งเป้ายอดขายต่อเดือน', who + (cur ? ' (ปัจจุบัน ' + baht(cur) + ')' : ''), cur || '', { input: 'number', required: true }); if (v == null) return;
   await act('save', { table: 'Settings', record: { key: k ? 'target_' + k : 'targetClinic', value: N(v) } }, 'ตั้งเป้าแล้ว');
 };
+X.setDocPct = async () => { const v = await askText('ค่ามือแพทย์', '% ของราคาหัตถการที่แพทย์ทำ', setting('doctorFeePct', '10'), { input: 'number', required: true }); if (v == null) return; await act('save', { table: 'Settings', record: { key: 'doctorFeePct', value: N(v) } }, 'บันทึกแล้ว'); };
 X.setComm = async () => { const v = await askText('ค่าคอมพนักงานขาย', '% ของยอดขาย', setting('salesCommPct', '3'), { input: 'number', required: true }); if (v == null) return; await act('save', { table: 'Settings', record: { key: 'salesCommPct', value: N(v) } }, 'บันทึกแล้ว'); };
 
 /* ======================= ฟุตเตอร์แบรนด์ 3D ======================= */
@@ -3209,7 +3231,7 @@ const PT = {
 (function () { const ap = applyPills; applyPills = function () { ap.apply(this, arguments); PT.nav(); }; })();
 
 /* ======================= อัปเดตเวอร์ชันอัตโนมัติ (กันเบราว์เซอร์จำหน้าเก่า) ======================= */
-const BUILD_ID = '20261209175828';
+const BUILD_ID = '20261210090311';
 (function autoUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
   const check = () => fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
@@ -3533,7 +3555,7 @@ $('#gsearch').addEventListener('keydown', e => {
 (async function init() {
   if (isDemo()) {
     let d = null; try { d = JSON.parse(lsGet('skn_demo') || 'null'); } catch (e) { }
-    if (!d || !d.Customers || lsGet('skn_demo_v') !== '11') { d = {}; Logic.seed(d, true); lsSet('skn_demo_v', '11'); }
+    if (!d || !d.Customers || lsGet('skn_demo_v') !== '12') { d = {}; Logic.seed(d, true); lsSet('skn_demo_v', '12'); }
     if (!d.Users) d.Users = [
       { username: 'admin', hash: await sha('skn1234'), name: 'ผู้ดูแลระบบ', position: 'ผู้จัดการคลินิก', phone: '', role: 'admin', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
       { username: 'nok', hash: await sha('123456'), name: 'นกน้อย ใจงาม', position: 'พนักงานขาย', phone: '0822222222', role: 'staff', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
