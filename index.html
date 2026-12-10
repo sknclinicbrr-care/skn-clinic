@@ -920,6 +920,32 @@ body.cur-idle,body.cur-idle *{cursor:none!important}
 .kv .emg .emg-v{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .kv .emg .emg-r{font-style:normal;font-size:12.5px;padding:2px 10px;border-radius:99px;background:#fde3e3;color:#b03a3a}
 
+/* ===== บัญชีรายรับ-รายจ่าย ===== */
+.lg-filter{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+.lg-per{flex-wrap:wrap}
+.lg-f2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.lg-f2 select{width:auto;min-width:150px}.lg-f2 input{flex:1;min-width:220px}
+.lg-auto{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.lg-auto .tg{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px}
+.lg-auto .tg input{display:none}.lg-auto .tg i{width:38px;height:22px;border-radius:99px;background:#e6dfee;position:relative;transition:.25s;box-shadow:inset 0 2px 3px rgba(0,0,0,.1)}
+.lg-auto .tg i::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:.25s}
+.lg-auto .tg input:checked+i{background:linear-gradient(135deg,#5fd6a8,#20b989)}.lg-auto .tg input:checked+i::after{left:19px}
+.lg-kpis{grid-template-columns:repeat(5,minmax(0,1fr))!important;margin-bottom:18px}
+.lg-table h3{display:flex;align-items:center;gap:10px}.lg-plus{margin-left:auto;width:38px;height:38px;border-radius:50%;padding:0;display:grid;place-items:center}
+.lg-in{color:#14a88d}.lg-out{color:#e64672}
+.lg-auto-row td{background:#fbfcff}
+.lg-note{max-width:260px;white-space:pre-wrap}
+.lg-pg{justify-content:center;margin-top:12px;flex-wrap:wrap}
+.lg-fab{position:fixed;right:28px;bottom:28px;width:62px;height:62px;border-radius:50%;border:0;cursor:pointer;z-index:40;color:#fff;display:grid;place-items:center;
+  background:linear-gradient(145deg,#6be0b3,#14805e);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 5px 0 #0e5e45,0 16px 26px -8px rgba(20,128,94,.7);transition:transform .2s}
+.lg-fab svg{width:28px;height:28px}.lg-fab:hover{transform:translateY(-3px) rotate(90deg)}
+.lg-type{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.lg-type label{cursor:pointer}.lg-type input{display:none}
+.lg-type span{display:block;text-align:center;padding:14px;border-radius:16px;font-weight:600;font-size:16px;border:2px solid #eee;background:#fff;transition:.2s}
+.lg-type .in input:checked+span{background:linear-gradient(160deg,#e6fbf3,#c9f2e1);border-color:#20b989;color:#14805e;box-shadow:0 4px 0 #9fdcc4}
+.lg-type .out input:checked+span{background:linear-gradient(160deg,#ffeef2,#ffd6df);border-color:#f2557a;color:#c23258;box-shadow:0 4px 0 #f4b3c3}
+@media (max-width:1100px){.lg-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:760px){.lg-fab{bottom:96px;right:16px}}
+
 </style>
 </head>
 <body>
@@ -968,9 +994,10 @@ var Logic = (function () {
     Treatments: ['id', 'no', 'date', 'time', 'customerId', 'customerCourseId', 'serviceId', 'serviceName', 'staffId', 'roomId', 'area', 'detail', 'result', 'products', 'nextDate', 'photoBefore', 'photoAfter', 'appointmentId', 'createdBy', 'assistantId'],
     Products: ['id', 'code', 'name', 'category', 'unit', 'reorder', 'sellable', 'price', 'active'],
     Lots: ['id', 'productId', 'lotNo', 'qty', 'expDate', 'receivedDate', 'cost', 'unitCost'],
-    Holidays: ['id', 'date', 'name']
+    Holidays: ['id', 'date', 'name'],
+    Ledger: ['id', 'date', 'type', 'category', 'amount', 'method', 'party', 'ref', 'other', 'note', 'attachment', 'createdBy', 'createdAt']
   };
-  var EDITABLE = { Customers: 1, Staff: 1, Rooms: 1, Services: 1, Courses: 1, Appointments: 1, Products: 1, Settings: 1, Holidays: 1 };
+  var EDITABLE = { Ledger: 1, Customers: 1, Staff: 1, Rooms: 1, Services: 1, Courses: 1, Appointments: 1, Products: 1, Settings: 1, Holidays: 1 };
   var SOFT = { Staff: 1, Rooms: 1, Services: 1, Courses: 1, Products: 1 };
 
   function pad(n, l) { n = String(n); while (n.length < l) n = '0' + n; return n; }
@@ -1355,6 +1382,19 @@ var Logic = (function () {
         });
       });
       [['CO5', 70], ['CO5', 62], ['CO4', 95], ['CO4', 105], ['CO1', 160], ['CO2', 225]].forEach(function (x, i) { T('sell', { customerId: loyal[(i * 3 + 2) % loyal.length], items: [{ type: 'course', refId: x[0], qty: 1, price: (COS.filter(function (c) { return c[0] === x[0]; })[0] || [0, 0])[1] }], payMethod: pick(PAY), date: addDays(today, -x[1]), sellerUser: pick(SELL), staffId: pick(DOC) }); });
+      setS('ledgerOpening', 150000);
+      for (var mL = 14; mL >= 0; mL--) { // บัญชีรายจ่ายตัวอย่าง
+        var bL = new Date(+today.slice(0, 4), +today.slice(5, 7) - 1 - mL, 1), yL = bL.getFullYear() + '-' + pad(bL.getMonth() + 1, 2) + '-', dimL = new Date(bL.getFullYear(), bL.getMonth() + 1, 0).getDate();
+        var L = function (day, type, cat, amt, party, method, other, note) { var dd = yL + pad(Math.min(day, dimL), 2); if (dd > today) return; T('save', { table: 'Ledger', record: { date: dd, type: type, category: cat, amount: Math.round(amt), method: method || 'โอนเงิน', party: party, ref: '', other: other || '', note: note || '', createdBy: 'ผู้ดูแลระบบ' } }); };
+        L(1, 'รายจ่าย', 'ค่าเช่าสถานที่', 25000, 'คุณสมศักดิ์ (เจ้าของอาคาร)', 'โอนเงิน', 'ค่าเช่าอาคาร 2 คูหา', '');
+        L(28, 'รายจ่าย', 'เงินเดือนพนักงาน', 62000 + Math.round(rnd() * 6000), 'พนักงาน 6 คน', 'โอนเงิน', 'เงินเดือน + ประกันสังคม', '');
+        L(10, 'รายจ่าย', 'ค่าน้ำ-ค่าไฟ-อินเทอร์เน็ต', 6000 + rnd() * 3500, 'การไฟฟ้า / ประปา / AIS Fibre', 'โอนเงิน', '', '');
+        L(15, 'รายจ่าย', 'การตลาด / โฆษณา', 7000 + rnd() * 9000, 'Facebook / TikTok Ads', 'บัตรเครดิต', 'ยิงโฆษณาโปรโมชันประจำเดือน', '');
+        L(5 + Math.floor(rnd() * 20), 'รายจ่าย', 'ของใช้สิ้นเปลือง', 1800 + rnd() * 3500, 'ร้านเวชภัณฑ์', 'เงินสด', 'สำลี ถุงมือ หน้ากากอนามัย ผ้าก๊อซ', '');
+        if (rnd() < .35) L(8 + Math.floor(rnd() * 15), 'รายจ่าย', 'อุปกรณ์ / ซ่อมบำรุง', 3000 + rnd() * 12000, 'ช่างบริการ', 'เงินสด', 'ซ่อมแอร์ / ตรวจเช็กเครื่องเลเซอร์', 'รับประกันงาน 3 เดือน');
+        if (rnd() < .3) L(20, 'รายรับ', 'รายรับอื่น', 1500 + rnd() * 6000, 'ขายของใช้แล้ว / ค่าคอร์สอบรม', 'เงินสด', '', '');
+        if (mL % 3 === 0) L(25, 'รายจ่าย', 'ภาษี / ค่าธรรมเนียม', 4000 + rnd() * 4000, 'กรมสรรพากร', 'โอนเงิน', 'ภาษีหัก ณ ที่จ่าย / ค่าธรรมเนียมธนาคาร', '');
+      }
       var NS = { TikTok: .26, Instagram: .2, Facebook: .12, LINE: .07, Google: .1, 'Walk-in': .03, 'เพื่อนแนะนำ': .04 };
       for (var dp = 90; dp >= 1; dp--) {
         var dte2 = addDays(today, -dp), na = 2 + Math.floor(rnd() * 3);
@@ -1538,7 +1578,7 @@ const ALIAS = { customer: 'customers' };
 function renderShell() {
   const pg = ALIAS[S.page] || S.page;
   const pend = pendingUsers().length;
-  $('#nav').innerHTML = NAV.filter(n => isAdmin() || !(isShop() ? ['reports'] : ['reports', 'guide']).includes(n[0])).map(n => typeof n === 'string' ? `<div class="sec">${n}</div>` : `<a href="#/${n[0]}" class="${pg === n[0] ? 'on' : ''}" title="${n[1]}" style="--c1:${n[3]};--c2:${n[4]};--c3:${n[5]}"><span class="ti">${I[n[2]]}</span><span>${n[1]}</span>${n[0] === 'settings' && pend ? `<b class="cnt">${pend}</b>` : ''}</a>`).join('');
+  $('#nav').innerHTML = NAV.filter(n => isAdmin() || !(isShop() ? ['reports', 'ledger'] : ['reports', 'guide', 'ledger']).includes(n[0])).map(n => typeof n === 'string' ? `<div class="sec">${n}</div>` : `<a href="#/${n[0]}" class="${pg === n[0] ? 'on' : ''}" title="${n[1]}" style="--c1:${n[3]};--c2:${n[4]};--c3:${n[5]}"><span class="ti">${I[n[2]]}</span><span>${n[1]}</span>${n[0] === 'settings' && pend ? `<b class="cnt">${pend}</b>` : ''}</a>`).join('');
   $('#topDate').innerHTML = `<span class="live ${isDemo() ? 'demo' : ''}"><i></i>${isDemo() ? 'เดโม' : 'Live'}</span> ` + I.cal.replace('<svg', '<svg width="18"') + dayTH(today());
   $('#topUser').innerHTML = `${I.user.replace('<svg', '<svg width="18"')}<b style="font-weight:500">${esc(S.user ? S.user.name : '')}</b><span class="chip">${isAdmin() ? 'ผู้ดูแลระบบ' : isShop() ? 'บัญชีกลางร้าน' : 'เจ้าหน้าที่'}</span><button class="x" title="ออกจากระบบ" onclick="logout()" style="width:22px">${I.out}</button>`;
   $('#demoBar').classList.toggle('hidden', !isDemo()); $('#dbLive').classList.toggle('hidden', !API_URL_DEFAULT);
@@ -3069,6 +3109,143 @@ function mountTrends() {
   if (d.series.length) T3.mount('tSvc', Object.assign(d, { fmt: v => nfmt(v) + ' ครั้ง', short: v => Math.round(v), intY: true, growth: true }));
 }
 
+/* ======================= บัญชีรายรับ-รายจ่าย (แอดมินเท่านั้น) ======================= */
+I.wallet = sv('<path d="M3 7a2 2 0 0 1 2-2h12v4"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M16 13.5h2"/>');
+NAV.splice(Math.max(0, NAV.findIndex(n => n[0] === 'reports') + 1), 0, ['ledger', 'บัญชีรายรับ-รายจ่าย', 'wallet', '#9be7c4', '#20b989', '#14805e']);
+const LG_CAT = {
+  in: ['ยอดขายหน้าร้าน (นอกระบบ)', 'รายรับอื่น', 'เงินทุน / เงินลงทุน', 'ดอกเบี้ย / ผลตอบแทน', 'คืนเงิน / เงินชดเชย'],
+  out: ['ค่าเช่าสถานที่', 'เงินเดือนพนักงาน', 'ค่ามือแพทย์', 'ค่ามือผู้ช่วยแพทย์', 'ค่าคอมพนักงานขาย', 'ค่ายา / เวชภัณฑ์', 'ค่าน้ำ-ค่าไฟ-อินเทอร์เน็ต', 'การตลาด / โฆษณา', 'อุปกรณ์ / ซ่อมบำรุง', 'ภาษี / ค่าธรรมเนียม', 'ของใช้สิ้นเปลือง', 'อื่นๆ']
+};
+const LG_PAY = ['เงินสด', 'โอนเงิน', 'QR พร้อมเพย์', 'บัตรเครดิต', 'เช็ค'];
+const LG_PER = [['today', 'วันนี้'], ['7d', '7 วัน'], ['month', 'เดือนนี้'], ['prev', 'เดือนก่อน'], ['q', 'ไตรมาสนี้'], ['year', 'ปีนี้'], ['custom', 'กำหนดเอง']];
+function lgRange() {
+  const t = today(), p = S.lgPer || 'month', y = +t.slice(0, 4), m = +t.slice(5, 7);
+  if (p === 'today') return [t, t];
+  if (p === '7d') return [Logic.addDays(t, -6), t];
+  if (p === 'prev') { const a = ymShift(t.slice(0, 7), -1); return [a + '-01', Logic.addDays(t.slice(0, 7) + '-01', -1)]; }
+  if (p === 'q') { const q0 = Math.floor((m - 1) / 3) * 3 + 1; return [y + '-' + String(q0).padStart(2, '0') + '-01', t]; }
+  if (p === 'year') return [y + '-01-01', t];
+  if (p === 'custom') return [S.lgFrom || t.slice(0, 8) + '01', S.lgTo || t];
+  return [t.slice(0, 8) + '01', t];
+}
+/* รวมทุกแหล่ง: รายการที่ลงเอง + ยอดขายจากใบเสร็จ + ค่ามือ/ค่าคอม/ซื้อยา (เลือกเปิดได้) */
+function lgAll() {
+  const out = (S.db.Ledger || []).map(r => Object.assign({}, r, { src: 'manual' }));
+  const auto = S.lgAuto || { sales: 1, fees: 0, stock: 0 };
+  if (auto.sales) invAlive().forEach(i => out.push({ id: 'inv_' + i.id, date: i.datetime.slice(0, 10), type: 'รายรับ', category: 'ยอดขายจากใบเสร็จ', amount: N(i.total), method: i.payMethod, party: nm('Customers', i.customerId), ref: i.no, other: S.db.InvoiceItems.filter(x => x.invoiceId === i.id).map(x => x.name).join(', '), note: '', src: 'inv', invId: i.id }));
+  if (auto.fees) {
+    const by = {}; S.db.Treatments.forEach(x => { const ym = x.date.slice(0, 7), f = docFee(x), a = asstFee(x); by[ym] = by[ym] || [0, 0]; by[ym][0] += f; by[ym][1] += a; });
+    Object.entries(by).forEach(([ym, [f, a]]) => { const d = ym === today().slice(0, 7) ? today() : Logic.addDays(ymShift(ym, 1) + '-01', -1);
+      if (f) out.push({ id: 'df_' + ym, date: d, type: 'รายจ่าย', category: 'ค่ามือแพทย์', amount: Math.round(f), method: '-', party: 'แพทย์ / ผู้ทำ', ref: ymTH(ym), other: 'คำนวณอัตโนมัติจากบันทึกการรักษา', note: '', src: 'auto' });
+      if (a) out.push({ id: 'af_' + ym, date: d, type: 'รายจ่าย', category: 'ค่ามือผู้ช่วยแพทย์', amount: Math.round(a), method: '-', party: 'ผู้ช่วยแพทย์', ref: ymTH(ym), other: 'คำนวณอัตโนมัติจากบันทึกการรักษา', note: '', src: 'auto' }); });
+    const pct = N(setting('salesCommPct', '3')), sm = {}; invAlive().forEach(i => { const ym = i.datetime.slice(0, 7); sm[ym] = (sm[ym] || 0) + N(i.total); });
+    Object.entries(sm).forEach(([ym, v]) => out.push({ id: 'cm_' + ym, date: ym === today().slice(0, 7) ? today() : Logic.addDays(ymShift(ym, 1) + '-01', -1), type: 'รายจ่าย', category: 'ค่าคอมพนักงานขาย', amount: Math.round(v * pct / 100), method: '-', party: 'พนักงานขาย', ref: ymTH(ym), other: `คำนวณอัตโนมัติ ${pct}% ของยอดขาย`, note: '', src: 'auto' }));
+  }
+  if (auto.stock) (S.db.Lots || []).filter(l => N(l.cost)).forEach(l => out.push({ id: 'lot_' + l.id, date: (l.receivedDate || '').slice(0, 10), type: 'รายจ่าย', category: 'ค่ายา / เวชภัณฑ์', amount: N(l.cost), method: '-', party: nm('Products', l.productId), ref: 'ล็อต ' + (l.lotNo || ''), other: 'จากการรับยาเข้าคลัง', note: '', src: 'auto' }));
+  return out.filter(r => r.date).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+}
+const lgSign = r => r.type === 'รายรับ' ? 1 : -1;
+function lgData() {
+  const [from, to] = lgRange(), all = lgAll(), q = (S.lgQ || '').toLowerCase(), ty = S.lgType || '', cat = S.lgCat || '', pm = S.lgPay || '';
+  const opening = N(setting('ledgerOpening', '0')) + all.filter(r => r.date < from).reduce((s, r) => s + lgSign(r) * N(r.amount), 0);
+  const rows = all.filter(r => r.date >= from && r.date <= to && (!ty || r.type === ty) && (!cat || r.category === cat) && (!pm || r.method === pm) && (!q || [r.category, r.party, r.ref, r.other, r.note].join(' ').toLowerCase().includes(q)));
+  const inc = rows.filter(r => r.type === 'รายรับ').reduce((s, r) => s + N(r.amount), 0), exp = rows.filter(r => r.type === 'รายจ่าย').reduce((s, r) => s + N(r.amount), 0);
+  let bal = opening; const withBal = rows.map(r => (bal += lgSign(r) * N(r.amount), Object.assign({ bal }, r)));
+  return { from, to, all, rows: withBal, inc, exp, net: inc - exp, opening, closing: opening + inc - exp };
+}
+V.ledger = () => {
+  if (!isAdmin()) return `<div class="card">${empty('บัญชีรายรับ-รายจ่ายสำหรับแอดมินเท่านั้น', I.lock || I.wallet)}</div>`;
+  const d = lgData(), auto = S.lgAuto || { sales: 1, fees: 0, stock: 0 };
+  const cats = [...new Set(d.all.map(r => r.category))].sort();
+  const K = (c, ic, l, v, sub, click) => `<div class="card tilt kpi" style="--k:${c}" ${click ? `onclick="${click}"` : ''}><div class="ic">${I[ic]}</div><div class="l">${l}</div><div class="v">${v < 0 ? '-' : ''}฿<span data-cu="${Math.abs(Math.round(v))}">0</span></div><div class="mut sm">${sub}</div></div>`;
+  const nIn = d.rows.filter(r => r.type === 'รายรับ').length, nOut = d.rows.length - nIn;
+  const page = S.lgPage || 1, per = 25, pages = Math.max(1, Math.ceil(d.rows.length / per)), list = d.rows.slice().reverse().slice((page - 1) * per, page * per);
+  return `<div class="ph"><div><h1>บัญชีรายรับ-รายจ่าย</h1><div class="sub">${dTH(d.from)} – ${dTH(d.to)} · 🔒 เห็นเฉพาะแอดมิน</div></div>
+    <div class="row"><button class="btn" onclick="X.lgCSV()">${I.down || '⬇'} CSV</button><button class="btn" onclick="X.lgPrint()">${I.print} พิมพ์</button><button class="btn pri" onclick="X.lgForm()">${I.plus} บันทึกรายการ</button></div></div>
+  <div class="card lg-filter">
+    <div class="seg lg-per">${LG_PER.map(([k, l]) => `<button class="${(S.lgPer || 'month') === k ? 'on' : ''}" onclick="S.lgPer='${k}';S.lgPage=1;render()">${l}</button>`).join('')}</div>
+    ${(S.lgPer || 'month') === 'custom' ? `<div class="row" style="gap:8px">${tdField('lgFrom', d.from, "S.lgFrom=this.value;render()")}<span>ถึง</span>${tdField('lgTo', d.to, "S.lgTo=this.value;render()")}</div>` : ''}
+    <div class="lg-f2"><select onchange="S.lgType=this.value;S.lgPage=1;render()"><option value="">ทุกประเภท</option>${['รายรับ', 'รายจ่าย'].map(t => `<option${S.lgType === t ? ' selected' : ''}>${t}</option>`).join('')}</select>
+      <select onchange="S.lgCat=this.value;S.lgPage=1;render()"><option value="">ทุกหมวด</option>${cats.map(c => `<option${S.lgCat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <select onchange="S.lgPay=this.value;S.lgPage=1;render()"><option value="">ทุกช่องทาง</option>${LG_PAY.map(c => `<option${S.lgPay === c ? ' selected' : ''}>${c}</option>`).join('')}</select>
+      <input placeholder="ค้นหา: ผู้รับ/ผู้จ่าย, เลขอ้างอิง, หมายเหตุ…" value="${esc(S.lgQ || '')}" onchange="S.lgQ=this.value;S.lgPage=1;render()">
+      ${S.lgType || S.lgCat || S.lgPay || S.lgQ ? `<button class="btn sm" onclick="S.lgType=S.lgCat=S.lgPay=S.lgQ='';render()">ล้างตัวกรอง</button>` : ''}</div>
+    <div class="lg-auto"><span class="mut sm">รวมข้อมูลอัตโนมัติ:</span>${[['sales', 'ยอดขายจากใบเสร็จ'], ['fees', 'ค่ามือแพทย์/ผู้ช่วย + ค่าคอม'], ['stock', 'ค่ายาที่รับเข้าคลัง']].map(([k, l]) => `<label class="tg"><input type="checkbox"${auto[k] ? ' checked' : ''} onchange="S.lgAuto=Object.assign({sales:1,fees:0,stock:0},S.lgAuto,{${k}:this.checked?1:0});render()"><i></i>${l}</label>`).join('')}</div>
+  </div>
+  <div class="kpis lg-kpis">
+    ${K('#20b989', 'coins', 'ยอดยกมา', d.opening, `ก่อน ${dTH(d.from)} · <a class="lnk" onclick="event.stopPropagation();X.lgOpening()">ตั้งยอดตั้งต้น</a>`)}
+    ${K('#3aa0ff', 'chart', 'รายรับ', d.inc, nIn + ' รายการ', "S.lgType='รายรับ';render()")}
+    ${K('#f2557a', 'tag', 'รายจ่าย', d.exp, nOut + ' รายการ', "S.lgType='รายจ่าย';render()")}
+    ${K(d.net >= 0 ? '#7c6cf2' : '#e64672', 'spark', d.net >= 0 ? 'กำไรสุทธิ' : 'ขาดทุนสุทธิ', d.net, d.inc ? 'อัตรากำไร ' + (d.net / d.inc * 100).toFixed(1) + '%' : '-')}
+    ${K('#f7b733', 'wallet', 'คงเหลือ (ยกไป)', d.closing, 'ณ ' + dTH(d.to))}
+  </div>
+  <div class="grid g2" style="margin-bottom:18px">
+    <div class="card dcard" style="--k:#3aa0ff"><h3>รายรับ vs รายจ่าย รายเดือน (12 เดือน)</h3><div id="lgTrend"></div></div>
+    <div class="card dcard" style="--k:#f7b733"><h3>เงินคงเหลือสะสม (กระแสเงินสด)</h3><div id="lgBal"></div></div></div>
+  <div class="grid g2" style="margin-bottom:18px">
+    <div class="card dcard" style="--k:#f2557a"><h3>รายจ่ายแยกหมวด <span class="chip">กดเพื่อกรองตาราง</span></h3><div id="lgExp"></div></div>
+    <div class="card dcard" style="--k:#20b989"><h3>รายรับแยกหมวด <span class="chip">กดเพื่อกรองตาราง</span></h3><div id="lgInc"></div></div></div>
+  <div class="card lg-table"><h3>รายการรับ-จ่าย <span class="chip">${d.rows.length} รายการ</span><button class="btn pri sm lg-plus" onclick="X.lgForm()" title="บันทึกรายการใหม่">${I.plus}</button></h3>
+    ${list.length ? `<div class="tw"><table class="t"><tr><th>วันที่</th><th>ประเภท</th><th>หมวด</th><th>ผู้รับ / ผู้จ่าย</th><th>ช่องทาง</th><th class="num">จำนวนเงิน</th><th class="num">คงเหลือ</th><th>อื่นๆ / หมายเหตุ</th><th></th></tr>
+    ${list.map(r => `<tr class="${r.src !== 'manual' ? 'lg-auto-row' : ''}"><td>${dTH(r.date)}</td><td><span class="b ${r.type === 'รายรับ' ? 'ok' : 'bad'}">${r.type}</span></td><td>${esc(r.category)}${r.src !== 'manual' ? ' <span class="chip">อัตโนมัติ</span>' : ''}</td>
+      <td>${esc(r.party || '-')}${r.ref ? `<div class="mut sm">${esc(r.ref)}</div>` : ''}</td><td>${esc(r.method || '-')}</td>
+      <td class="num ${r.type === 'รายรับ' ? 'lg-in' : 'lg-out'}"><b>${r.type === 'รายรับ' ? '+' : '−'}${money(r.amount)}</b></td><td class="num">${money(r.bal)}</td>
+      <td class="sm lg-note">${r.other ? esc(r.other) : ''}${r.note ? `<div class="mut">📝 ${esc(r.note)}</div>` : ''}${r.attachment ? `<a class="lnk" target="_blank" href="${esc(r.attachment)}">📎 หลักฐาน</a>` : ''}</td>
+      <td style="white-space:nowrap">${r.src === 'manual' ? `<button class="btn sm" title="แก้ไข" onclick="X.lgForm('${r.id}')">${I.edit}</button> <button class="btn sm" title="ทำซ้ำ" onclick="X.lgForm('${r.id}',1)">⧉</button> <button class="btn sm danger" title="ลบ" onclick="X.lgDel('${r.id}')">ลบ</button>` : r.src === 'inv' ? `<button class="btn sm" onclick="X.rcView('${r.invId}')">ดูบิล</button>` : ''}</td></tr>`).join('')}
+    <tfoot><tr><td colspan="5">รวมในช่วงที่เลือก</td><td class="num">${money(d.net)}</td><td class="num">${money(d.closing)}</td><td colspan="2">รับ ${money(d.inc)} · จ่าย ${money(d.exp)}</td></tr></tfoot></table></div>
+    ${pages > 1 ? `<div class="row lg-pg">${[...Array(pages)].map((_, i) => `<button class="btn sm ${page === i + 1 ? 'pri' : ''}" onclick="S.lgPage=${i + 1};render()">${i + 1}</button>`).join('')}</div>` : ''}` : empty('ยังไม่มีรายการในช่วงนี้ — กดปุ่ม + เพื่อบันทึก', I.wallet)}</div>
+  <button class="lg-fab" onclick="X.lgForm()" title="บันทึกรายการใหม่">${I.plus}</button>`;
+};
+AF.ledger = () => {
+  if (!isAdmin()) return;
+  const d = lgData(), all = d.all, ym = today().slice(0, 7), M = [...Array(12)].map((_, i) => ymShift(ym, i - 11));
+  const inc = {}, exp = {}; all.forEach(r => { const k = r.date.slice(0, 7); (r.type === 'รายรับ' ? inc : exp)[k] = ((r.type === 'รายรับ' ? inc : exp)[k] || 0) + N(r.amount); });
+  const lab = M.map(m => TM[+m.slice(5, 7) - 1] + ' ' + String(+m.slice(0, 4) + 543).slice(2));
+  T3.mount('lgTrend', { labels: lab, series: [{ name: 'รายรับ', values: M.map(m => inc[m] || 0), color: '#20b989' }, { name: 'รายจ่าย', values: M.map(m => exp[m] || 0), color: '#f2557a' }], fmt: v => baht(v), pre: '฿', growth: true });
+  let b = N(setting('ledgerOpening', '0')) + all.filter(r => r.date < M[0] + '-01').reduce((s, r) => s + lgSign(r) * N(r.amount), 0);
+  T3.mount('lgBal', { labels: lab, series: [{ name: 'คงเหลือสิ้นเดือน', values: M.map(m => (b += (inc[m] || 0) - (exp[m] || 0), Math.max(0, b))), color: '#f7b733' }], fmt: v => baht(v), pre: '฿', growth: true });
+  const grp = t => { const g = {}; d.rows.filter(r => r.type === t).forEach(r => g[r.category] = (g[r.category] || 0) + N(r.amount)); return Object.entries(g).sort((a, c) => c[1] - a[1]); };
+  const ge = grp('รายจ่าย'), gi = grp('รายรับ');
+  if (ge.length) C3.mount('lgExp', { key: 'lgexp', labels: ge.map(x => x[0]), values: ge.map(x => x[1]), fmt: v => baht(v), def: 'donut', onPick: i => { S.lgCat = ge[i][0]; S.lgType = 'รายจ่าย'; render(); } }); else $('#lgExp').innerHTML = empty('ไม่มีรายจ่ายในช่วงนี้');
+  if (gi.length) C3.mount('lgInc', { key: 'lginc', labels: gi.map(x => x[0]), values: gi.map(x => x[1]), fmt: v => baht(v), def: 'donut', colors: ['#20b989', '#3aa0ff', '#7c6cf2', '#f7b733', '#c06cf0'], onPick: i => { S.lgCat = gi[i][0]; S.lgType = 'รายรับ'; render(); } }); else $('#lgInc').innerHTML = empty('ไม่มีรายรับในช่วงนี้');
+};
+X.lgForm = (id, dup) => {
+  const r0 = id ? (S.db.Ledger || []).find(x => x.id === id) : null, r = r0 ? Object.assign({}, r0) : { date: today(), type: S.lgType || 'รายจ่าย', method: 'โอนเงิน' };
+  if (dup) { delete r.id; r.date = today(); }
+  const catOpts = t => LG_CAT[t === 'รายรับ' ? 'in' : 'out'].map(c => `<option${r.category === c ? ' selected' : ''}>${c}</option>`).join('') + (r.category && !LG_CAT.in.concat(LG_CAT.out).includes(r.category) ? `<option selected>${esc(r.category)}</option>` : '');
+  modal(r.id ? 'แก้ไขรายการรับ-จ่าย' : 'บันทึกรายการรับ-จ่าย', `<div class="lg-type">${['รายรับ', 'รายจ่าย'].map(t => `<label class="${t === 'รายรับ' ? 'in' : 'out'}"><input type="radio" name="type" value="${t}"${r.type === t ? ' checked' : ''} onchange="document.getElementById('lgCatSel').innerHTML=X._lgCats(this.value)"><span>${t === 'รายรับ' ? '⬇ รายรับ' : '⬆ รายจ่าย'}</span></label>`).join('')}</div>
+    <div class="fg"><div><label class="f">วันที่ <span class="req">*</span></label>${tdField('date', r.date)}</div>${F('จำนวนเงิน (บาท)', 'amount', r.amount, 'number', 'required min="0" step="0.01"')}
+      <div><label class="f">หมวดหมู่ <span class="req">*</span></label><select name="category" id="lgCatSel" required>${catOpts(r.type)}</select><input name="categoryNew" placeholder="หรือพิมพ์หมวดใหม่…" style="margin-top:6px"></div>
+      ${F('ช่องทาง', 'method', '', 'select:' + optList(LG_PAY, r.method))}
+      ${F('ผู้รับ / ผู้จ่าย', 'party', r.party, 'text', 'placeholder="เช่น ร้านค้า, เจ้าของตึก, ชื่อพนักงาน"')}${F('เลขที่อ้างอิง / ใบกำกับ', 'ref', r.ref)}
+      ${F('อื่นๆ (รายละเอียดเพิ่มเติม)', 'other', r.other, 'textarea', 'full placeholder="พิมพ์รายละเอียดได้ เช่น รายการที่ซื้อ จำนวน ระยะเวลา"')}
+      ${F('หมายเหตุ', 'note', r.note, 'textarea', 'full placeholder="พิมพ์หมายเหตุได้"')}
+      <div class="full"><label class="f">แนบรูปหลักฐาน / ใบเสร็จ (ถ้ามี)</label>${coverBox('lgAtt', 'attachment', r.attachment || '', 'คลิกเพื่อแนบรูป')}</div></div>`, {
+    wide: true, ok: 'บันทึก',
+    onOk: async f => {
+      const cat = (f.categoryNew || '').trim() || f.category; if (!cat) throw new Error('กรุณาเลือกหมวดหมู่');
+      if (!(N(f.amount) > 0)) throw new Error('กรุณากรอกจำนวนเงิน');
+      const rec = { id: r.id || '', date: f.date, type: f.type, category: cat, amount: N(f.amount), method: f.method, party: f.party, ref: f.ref, other: f.other, note: f.note, attachment: f.attachment || '' };
+      if (!r.id) rec.createdBy = S.user.name;
+      await act('save', { table: 'Ledger', record: rec }, r.id ? 'แก้ไขรายการแล้ว' : 'บันทึกรายการแล้ว');
+    }
+  });
+};
+X._lgCats = t => LG_CAT[t === 'รายรับ' ? 'in' : 'out'].map(c => `<option>${c}</option>`).join('');
+X.lgDel = async id => { if (await ask('ลบรายการนี้?', 'ลบแล้วกู้คืนไม่ได้', { danger: true, ok: 'ลบ' })) await act('remove', { table: 'Ledger', id }, 'ลบรายการแล้ว'); };
+X.lgOpening = async () => { const v = await askText('ยอดเงินตั้งต้น', 'ยอดเงินคงเหลือก่อนเริ่มใช้ระบบบัญชี (บาท)', setting('ledgerOpening', '0'), { input: 'number' }); if (v == null) return; await act('save', { table: 'Settings', record: { key: 'ledgerOpening', value: N(v) } }, 'บันทึกยอดตั้งต้นแล้ว'); };
+X.lgCSV = () => {
+  const d = lgData(), q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const csv = '﻿' + [['วันที่', 'ประเภท', 'หมวด', 'ผู้รับ/ผู้จ่าย', 'เลขอ้างอิง', 'ช่องทาง', 'จำนวนเงิน', 'คงเหลือ', 'อื่นๆ', 'หมายเหตุ']].concat(d.rows.map(r => [r.date, r.type, r.category, r.party, r.ref, r.method, lgSign(r) * N(r.amount), r.bal, r.other, r.note])).map(a => a.map(q).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'บัญชีรายรับรายจ่าย_' + d.from + '_' + d.to + '.csv'; a.click();
+};
+X.lgPrint = () => {
+  const d = lgData();
+  printHTML(`<h2 style="margin:0">${esc(setting('clinicName', 'SKN clinic'))} · บัญชีรายรับ-รายจ่าย</h2><p>${dTH(d.from)} – ${dTH(d.to)}</p>
+    <p>ยอดยกมา ${money(d.opening)} · รายรับ ${money(d.inc)} · รายจ่าย ${money(d.exp)} · สุทธิ ${money(d.net)} · <b>คงเหลือ ${money(d.closing)}</b></p>
+    <table><tr><th>วันที่</th><th>ประเภท</th><th>หมวด</th><th>ผู้รับ/ผู้จ่าย</th><th class="r">จำนวนเงิน</th><th class="r">คงเหลือ</th><th>หมายเหตุ</th></tr>${d.rows.map(r => `<tr><td>${dTH(r.date)}</td><td>${r.type}</td><td>${esc(r.category)}</td><td>${esc(r.party || '')}</td><td class="r">${lgSign(r) < 0 ? '-' : ''}${money(r.amount)}</td><td class="r">${money(r.bal)}</td><td>${esc([r.other, r.note].filter(Boolean).join(' · '))}</td></tr>`).join('')}</table>`);
+};
+
 /* ======================= คู่มือ & คุณสมบัติระบบ (แอดมินเท่านั้น) ======================= */
 I.book = sv('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/><path d="M9 7h6M9 10.5h4"/>');
 I.star = sv('<path d="m12 3 2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8Z"/>');
@@ -3129,6 +3306,16 @@ const GUIDE = [
     'แอดมินเห็นทุกคนเรียงอันดับ · พนักงานเห็นเฉพาะยอดของตัวเอง (ดูได้อย่างเดียว แก้ไขไม่ได้)',
     'กรองตามเดือน / พนักงาน / ประเภทสินค้า และพิมพ์รายงานได้'], go: 'staffsales' },
   { id: 'rep', ic: 'chart', c: '#f2557a', t: 'รายงาน (แอดมิน)', sum: 'รายงานรายรับตามช่วงวัน ช่องทางชำระ ประเภทรายการ', how: ['เลือกช่วงวันที่ → ดูยอดรวม กราฟ และตาราง → พิมพ์หรือบันทึกเป็น PDF จากเบราว์เซอร์'], go: 'reports' },
+  { id: 'ledger', ic: 'wallet', c: '#20b989', t: 'บัญชีรายรับ-รายจ่าย (แอดมินเท่านั้น)', sum: 'รู้ว่ารับเท่าไร จ่ายเท่าไร กำไรเท่าไร เงินคงเหลือเท่าไร ในหน้าเดียว', feat: [
+    'การ์ดสรุป 5 ใบ: ยอดยกมา · รายรับ · รายจ่าย · กำไร/ขาดทุนสุทธิ (พร้อม % อัตรากำไร) · คงเหลือยกไป',
+    'กราฟ 3 มิติ: รายรับ vs รายจ่าย 12 เดือน · เงินคงเหลือสะสม · โดนัทรายจ่าย/รายรับแยกหมวด (กดชิ้นหรือป้ายสีเพื่อกรองตารางทันที)',
+    'ตารางรายการ: ยอด + (เขียว) / − (แดง) พร้อมยอดคงเหลือสะสมทุกบรรทัด แก้ไข · ทำซ้ำ (⧉) · ลบ · ดูบิล · แนบรูปหลักฐาน',
+    'รวมข้อมูลอัตโนมัติ (เปิด/ปิดได้): ยอดขายจากใบเสร็จ · ค่ามือแพทย์/ผู้ช่วย + ค่าคอม (คำนวณรายเดือน) · ค่ายาที่รับเข้าคลัง — ไม่ต้องลงซ้ำ',
+    'ส่งออก CSV (เปิดใน Excel/Google Sheets) และพิมพ์รายงาน · ข้อมูลเก็บในแท็บ Ledger ของ Google Sheet (พนักงานโหลดข้อมูลนี้ไม่ได้)'], how: [
+    'ตั้ง “ยอดตั้งต้น” ครั้งแรก: กดลิงก์ “ตั้งยอดตั้งต้น” ในการ์ดยอดยกมา ใส่เงินคงเหลือวันเริ่มใช้ระบบ',
+    'บันทึก: กดปุ่ม + (มุมขวาล่าง หรือหัวตาราง) → เลือก รายรับ / รายจ่าย → วันที่ จำนวนเงิน หมวด (หรือพิมพ์หมวดใหม่) ช่องทาง ผู้รับ/ผู้จ่าย → พิมพ์ “อื่นๆ” และ “หมายเหตุ” ได้อิสระ → แนบรูปใบเสร็จ',
+    'กรอง: เลือกช่วงเวลา (วันนี้ / 7 วัน / เดือนนี้ / เดือนก่อน / ไตรมาส / ปี / กำหนดเอง) + ประเภท + หมวด + ช่องทาง + ค้นหาข้อความ',
+    'รายจ่ายประจำ (ค่าเช่า เงินเดือน): กดปุ่ม ⧉ “ทำซ้ำ” ที่รายการเดือนก่อน แล้วแก้แค่วันที่/ยอด'], tip: 'ถ้าเปิด “รวมค่ามือแพทย์/ค่าคอม” อัตโนมัติแล้ว ไม่ต้องลงรายการค่ามือ/ค่าคอมเองซ้ำ (จะนับสองครั้ง)', go: 'ledger' },
   { id: 'set', ic: 'gear', c: '#a99260', t: 'ตั้งค่าระบบ', sum: 'ศูนย์รวมการตั้งค่าทั้งหมด (แอดมินแก้ได้)', feat: [
     'ข้อมูลคลินิก: ชื่อ ที่อยู่ เบอร์ LINE Facebook เวลาทำการ ลิงก์แผนที่ (แสดงที่ฟุตเตอร์), เวลาเปิด-ปิด, % ค่าคอม, เป้ายอดขาย, รูปและข้อความหน้าเข้าสู่ระบบ',
     'บริการ / หัตถการ · แพทย์ / ผู้ทำ / ผู้ช่วยแพทย์ · วันหยุด · ผู้ใช้งาน · การเชื่อมต่อ Google Sheet'], go: 'settings' },
@@ -3262,7 +3449,7 @@ const PT = {
 (function () { const ap = applyPills; applyPills = function () { ap.apply(this, arguments); PT.nav(); }; })();
 
 /* ======================= อัปเดตเวอร์ชันอัตโนมัติ (กันเบราว์เซอร์จำหน้าเก่า) ======================= */
-const BUILD_ID = '20261210200712';
+const BUILD_ID = '20261210203951';
 (function autoUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
   const check = () => fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
@@ -3586,7 +3773,7 @@ $('#gsearch').addEventListener('keydown', e => {
 (async function init() {
   if (isDemo()) {
     let d = null; try { d = JSON.parse(lsGet('skn_demo') || 'null'); } catch (e) { }
-    if (!d || !d.Customers || lsGet('skn_demo_v') !== '13') { d = {}; Logic.seed(d, true); lsSet('skn_demo_v', '13'); }
+    if (!d || !d.Customers || lsGet('skn_demo_v') !== '14') { d = {}; Logic.seed(d, true); lsSet('skn_demo_v', '14'); }
     if (!d.Users) d.Users = [
       { username: 'admin', hash: await sha('skn1234'), name: 'ผู้ดูแลระบบ', position: 'ผู้จัดการคลินิก', phone: '', role: 'admin', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
       { username: 'nok', hash: await sha('123456'), name: 'นกน้อย ใจงาม', position: 'พนักงานขาย', phone: '0822222222', role: 'staff', status: 'อนุมัติ', createdAt: nowStr(), lastLogin: '' },
