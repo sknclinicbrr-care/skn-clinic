@@ -3262,7 +3262,7 @@ const PT = {
 (function () { const ap = applyPills; applyPills = function () { ap.apply(this, arguments); PT.nav(); }; })();
 
 /* ======================= อัปเดตเวอร์ชันอัตโนมัติ (กันเบราว์เซอร์จำหน้าเก่า) ======================= */
-const BUILD_ID = '20261210152125';
+const BUILD_ID = '20261210200712';
 (function autoUpdate() {
   if (!/^https?:/.test(location.protocol)) return;
   const check = () => fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
